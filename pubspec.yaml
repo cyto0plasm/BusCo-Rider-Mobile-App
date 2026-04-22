@@ -1,22 +1,52 @@
 name: rider_app
 description: RideWave - Rider Mobile App with MVC Architecture
-publish_to: 'none'
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
+  crypto: ^3.0.7
+  equatable: ^2.0.5
   flutter:
     sdk: flutter
-  provider: ^6.1.1
+  flutter_bloc: ^9.1.1
+  flutter_dotenv: ^6.0.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_localizations:
+    sdk: flutter
+  flutter_native_splash: ^2.4.7
+  flutter_screenutil: ^5.9.3
+  get_it: ^9.2.1
   google_fonts: ^6.2.1
-  image_picker: ^1.0.7
+  image_picker: ^1.2.1
+  shared_preferences: ^2.5.5
+  supabase_flutter: ^2.12.4
 
 dev_dependencies:
+  flutter_lints: ^3.0.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true
+  generate: true
+
+  assets:
+    - .env
+    - assets/images/
+
+flutter_native_splash:
+  color: "#f4f6fa"
+  image: assets/images/logo.png
+  android_12:
+    color: "#f4f6fa"
+    image: assets/images/logo.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+  adaptive_icon_background: "#f4f6fa"
+  adaptive_icon_foreground: "assets/images/logo.png"

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'app_constants.dart';
+import 'package:rider_app/core/ui_constants.dart';
 
 class AppTheme {
   static ThemeData get light => ThemeData(

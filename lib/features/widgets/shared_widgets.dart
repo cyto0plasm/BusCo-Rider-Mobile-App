@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rider_app/core/app_constants.dart';
+import 'package:rider_app/core/ui_constants.dart';
 
 // ─── Primary Button ───────────────────────────────────────────────────────────
 class AppButton extends StatelessWidget {

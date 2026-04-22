@@ -1,0 +1,25 @@
+{
+  "@@locale": "en",
+  "appName": "BusCo Rider",
+  "welcomeBack": "Welcome Back",
+  "signInSubtitle": "Sign in to your account to continue",
+  "accountLogin": "Account Login",
+  "credentialsSubtitle": "Enter your credentials below",
+  "email": "Email",
+  "password": "Password",
+  "forgotPassword": "Forgot password?",
+  "emailRequired": "Please enter your email",
+  "emailInvalid": "Enter a valid email address",
+  "passwordRequired": "Please enter your password",
+  "passwordTooShort": "Password must be at least 6 characters",
+  "signIn": "Sign In",
+  "newToApp": "New to BusCo Rider?",
+  "createAccount": "Create an Account",
+  "loggedIn": "Logged in successfully",
+  "welcomeUser": "Welcome back, {name}!",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  }
+}

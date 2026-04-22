@@ -1,0 +1,92 @@
+import 'package:rider_app/services/auth_service.dart';
+import 'package:rider_app/models/user_model.dart';
+
+class AuthRepository {
+  AuthRepository(this._service);
+
+  final AuthService _service;
+
+  // ─── Current User ─────────────────────────────────────────────────────────
+
+  UserModel? get currentUser => _service.currentUser;
+  Future<void> restoreSession() => _service.restoreSession();
+
+
+  // ─── Login ────────────────────────────────────────────────────────────────
+
+  Future<UserModel> login({
+    required String email,
+    required String password,
+  }) async {
+    _validateEmail(email);
+    _validatePassword(password);
+    return _service.login(email: email, password: password);
+  }
+
+  // ─── Register ─────────────────────────────────────────────────────────────
+
+  Future<UserModel> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    _validateName(name);
+    _validateEmail(email);
+    _validatePhone(phone);
+    _validatePassword(password);
+    return _service.register(
+      name:     name,
+      email:    email,
+      phone:    phone,
+      password: password,
+    );
+  }
+
+  // ─── Logout ───────────────────────────────────────────────────────────────
+
+  Future<void> logout() => _service.logout();
+
+  // ─── Reset Password ───────────────────────────────────────────────────────
+
+  Future<void> sendResetEmail({required String email}) async {
+    _validateEmail(email);
+    return _service.sendResetEmail(email: email);
+  }
+
+  // ─── Validators ───────────────────────────────────────────────────────────
+
+  void _validateEmail(String email) {
+    if (email.trim().isEmpty) {
+      throw AuthServiceException('Please enter your email.');
+    }
+    if (!email.contains('@') || !email.contains('.')) {
+      throw AuthServiceException('Enter a valid email address.');
+    }
+  }
+
+  void _validatePassword(String password) {
+    if (password.isEmpty) {
+      throw AuthServiceException('Please enter your password.');
+    }
+    if (password.length < 8) {
+      throw AuthServiceException('Password must be at least 8 characters.');
+    }
+  }
+
+  void _validateName(String name) {
+    if (name.trim().isEmpty) {
+      throw AuthServiceException('Please enter your full name.');
+    }
+    if (name.trim().length < 3) {
+      throw AuthServiceException('Name must be at least 3 characters.');
+    }
+  }
+
+  void _validatePhone(String phone) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 10) {
+      throw AuthServiceException('Enter a valid phone number.');
+    }
+  }
+}

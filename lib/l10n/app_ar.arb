@@ -1,0 +1,20 @@
+{
+  "@@locale": "ar",
+  "appName": "باصكو رايدر",
+  "welcomeBack": "مرحباً بعودتك",
+  "signInSubtitle": "سجّل دخولك للمتابعة",
+  "accountLogin": "تسجيل الدخول",
+  "credentialsSubtitle": "أدخل بياناتك أدناه",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "emailRequired": "البريد الإلكتروني مطلوب",
+  "emailInvalid": "أدخل بريداً إلكترونياً صحيحاً",
+  "passwordRequired": "كلمة المرور مطلوبة",
+  "passwordTooShort": "يجب أن تكون 6 أحرف على الأقل",
+  "signIn": "تسجيل الدخول",
+  "newToApp": "جديد على باصكو رايدر؟",
+  "createAccount": "إنشاء حساب",
+  "loggedIn": "تم تسجيل الدخول بنجاح",
+  "welcomeUser": "أهلاً بعودتك، {name}!"
+}

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rider_app/core/helpers/routing_extensions.dart';
 import 'package:rider_app/core/ui_constants.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
+import 'package:rider_app/cubit/main/text_scale_cubit.dart';
+import 'package:rider_app/features/settings/privacy_policy_screen.dart';
+import 'package:rider_app/features/settings/terms_screen.dart';
 import 'package:rider_app/features/widgets/lang_switcher.dart';
 import 'package:rider_app/features/widgets/theme_switcher.dart';
 
@@ -39,7 +43,7 @@ class SettingsScreen extends StatelessWidget {
                 label: 'Profile',
                 subtitle: 'Name, email & avatar',
                 onTap: () {
-                  // TODO: navigate to edit profile
+                 context.pop();
                 },
               ),
               _SettingsTile(
@@ -61,8 +65,8 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.text_fields_rounded,
                 label: 'Font Size',
                 onTap: () {
-                  // TODO: font size picker
-                },
+  _showTextSizeDialog(context);
+},
                 isLast: true,
               ),
             ],
@@ -146,14 +150,22 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.shield_outlined,
                 label: 'Privacy Policy',
                 onTap: () {
-                  // TODO: open privacy policy
+                   Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => const PrivacyPolicyScreen(),
+    ),
+  );
                 },
               ),
               _SettingsTile(
                 icon: Icons.description_outlined,
                 label: 'Terms of Service',
                 onTap: () {
-                  // TODO: open terms of service
+                    Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => const TermsScreen(),
+    ),
+  );
                 },
                 isLast: true,
               ),
@@ -165,7 +177,146 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
+void _showTextSizeDialog(BuildContext context) {
+  final cubit = context.read<TextScaleCubit>();
 
+  double temp = cubit.state;
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (ctx) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 8),
+
+                Text(
+                  "Text Size",
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+
+                const SizedBox(height: 6),
+
+                Text(
+                  "Adjust how text appears across the app",
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 24),
+
+                // Live preview card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.grey.withOpacity(0.2),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        "Preview Title",
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium!
+                            .copyWith(fontSize: 18 * temp),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        "This is how your text will look in the app.",
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium!
+                            .copyWith(fontSize: 14 * temp),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Slider
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 4,
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 10,
+                    ),
+                  ),
+                  child: Slider(
+                    min: 0.8,
+                    max: 1.4,
+                    divisions: 6,
+                    value: temp,
+                    label: "${(temp * 100).round()}%",
+                    onChanged: (v) {
+                      setState(() => temp = v);
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("A",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        )),
+                    Text("A",
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.grey,
+                        )),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                // Buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text("Cancel"),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          cubit.setScale(temp);
+                          Navigator.pop(context);
+                        },
+                        child: const Text("Apply"),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+}
   void _showConfirmDialog(
     BuildContext context, {
     required String title,

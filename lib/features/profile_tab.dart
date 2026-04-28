@@ -1,14 +1,30 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:rider_app/core/ui_constants.dart';
+import 'package:rider_app/cubit/feedback/flash_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_state.dart';
-import 'package:rider_app/features/Screens/settings_screen.dart';
+import 'package:rider_app/features/settings/settings_screen.dart';
 
-class ProfileTab extends StatelessWidget {
+class ProfileTab extends StatefulWidget {
   final ScrollController scrollController;
   const ProfileTab({super.key, required this.scrollController});
+
+  @override
+  State<ProfileTab> createState() => _ProfileTabState();
+}
+
+class _ProfileTabState extends State<ProfileTab> {
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<ProfileCubit>();
+  cubit.loadProfile();
+  cubit.loadCard();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,82 +45,216 @@ class ProfileTab extends StatelessWidget {
           const SizedBox(width: 4),
         ],
       ),
-      body: BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (context, state) {
-          return ListView(
-            controller: scrollController,
-            padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingH),
-            children: [
-              const SizedBox(height: 20),
-              _buildAvatar(context, state),
-              const SizedBox(height: 32),
-
-              _buildSectionHeader(context, "Account Information"),
-              _buildActionTile(
-                context,
-                icon: Icons.person_outline,
-                label: "Full Name",
-                value: state.user.name,
-                onTap: () => _showEditSheet(context, "Name", state.user.name),
-              ),
-              _buildActionTile(
-                context,
-                icon: Icons.email_outlined,
-                label: "Email Address",
-                value: state.user.email,
-                onTap: () => _showEditSheet(context, "Email", state.user.email),
-              ),
-
-              const SizedBox(height: 32),
-            ],
-          );
+      body: BlocListener<ProfileCubit, ProfileState>(
+        listenWhen: (prev, curr) =>
+            curr.successMessage != null &&
+                curr.successMessage != prev.successMessage ||
+            curr.errorMessage != null &&
+                curr.errorMessage != prev.errorMessage,
+        listener: (context, state) {
+          if (state.successMessage != null) {
+            context.read<FlashCubit>().success(state.successMessage!);
+          } else if (state.errorMessage != null) {
+            context.read<FlashCubit>().error(state.errorMessage!);
+          }
         },
+        child: BlocBuilder<ProfileCubit, ProfileState>(
+          builder: (context, state) {
+            return ListView(
+              controller: widget.scrollController,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: AppDimens.paddingH),
+              children: [
+                const SizedBox(height: 20),
+                _buildAvatar(context, state),
+                const SizedBox(height: 32),
+
+                // ─── Account Info ──────────────────────────────────────────
+                _buildSectionHeader(context, "Account Information"),
+                _buildActionTile(
+                  context,
+                  icon: Icons.person_outline,
+                  label: "Full Name",
+                  value: state.user.name,
+                  onTap: () =>
+                      _showEditSheet(context, "Name", state.user.name),
+                ),
+                _buildActionTile(
+                  context,
+                  icon: Icons.email_outlined,
+                  label: "Email Address",
+                  value: state.user.email,
+                  onTap: () =>
+                      _showEditSheet(context, "Email", state.user.email),
+                ),
+                _buildActionTile(
+                  context,
+                  icon: Icons.phone_outlined,
+                  label: "Phone Number",
+                  value: state.user.phone,
+                  onTap: () =>
+                      _showEditSheet(context, "Phone", state.user.phone),
+                ),
+
+                const SizedBox(height: 32),
+
+                // ─── Transit Card ──────────────────────────────────────────
+                _buildSectionHeader(context, "Transit Card"),
+                _buildCardSection(context, state),
+
+                const SizedBox(height: 32),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  // ─── UI Components ────────────────────────────────────────────────────────
+  // ─── Card Section ─────────────────────────────────────────────────────────
 
-  Widget _buildAvatar(BuildContext context, ProfileState state) {
-    return Center(
-      child: Stack(
-        children: [
-          CircleAvatar(
-            radius: 60,
-            backgroundColor: AppColors.mutedBlue.withValues(alpha: 0.1),
-            backgroundImage: state.profilePicture != null
-                ? NetworkImage(state.profilePicture)
-                : null,
-            child: state.profilePicture == null
-                ? Text(
-                    state.user.initials,
-                    style: AppTextStyles.heading(context)
-                        .copyWith(color: AppColors.mutedBlue),
-                  )
-                : null,
+  Widget _buildCardSection(BuildContext context, ProfileState state) {
+    if (state.isCardLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (state.card == null) {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.mutedBlue.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(AppDimens.radiusInput),
+          border: Border.all(
+            color: AppColors.mutedBlue.withValues(alpha: 0.15),
           ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: GestureDetector(
-              onTap: () => _showImageSourceSheet(context),
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.mutedBlue,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child:
-                    const Icon(Icons.camera_alt, color: Colors.white, size: 20),
-              ),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.credit_card_off_outlined,
+                color: AppColors.mutedBlue.withValues(alpha: 0.5)),
+            const SizedBox(width: 12),
+            Text(
+              "No card assigned yet",
+              style: AppTextStyles.muted(context),
             ),
+          ],
+        ),
+      );
+    }
+
+    final card = state.card!;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.mutedBlue,
+        borderRadius: BorderRadius.circular(AppDimens.radiusInput),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Transit Card",
+                style: AppTextStyles.label(context)
+                    .copyWith(color: Colors.white70),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: card.blocked
+                      ? Colors.red.withValues(alpha: 0.2)
+                      : Colors.green.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  card.blocked ? "Blocked" : "Active",
+                  style: TextStyle(
+                    color: card.blocked ? Colors.redAccent : Colors.greenAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            card.uid.toUpperCase().replaceAllMapped(
+                  RegExp(r'.{4}'),
+                  (m) => '${m.group(0)} ',
+                ),
+            style: AppTextStyles.heading(context).copyWith(
+              color: Colors.white,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "Issued ${_formatDate(card.createdAt)}",
+            style: AppTextStyles.muted(context)
+                .copyWith(color: Colors.white54, fontSize: 12),
           ),
         ],
       ),
     );
   }
 
+  String _formatDate(DateTime date) =>
+      "${date.day}/${date.month}/${date.year}";
+
+  // ─── UI Components ────────────────────────────────────────────────────────
+
+ Widget _buildAvatar(BuildContext context, ProfileState state) {
+  ImageProvider? imageProvider;
+
+final String? path = state.user.avatarUrl;
+
+if (path != null && path.isNotEmpty) {
+  imageProvider = NetworkImage(path);
+}
+
+  return Center(
+    child: Stack(
+      children: [
+        CircleAvatar(
+          radius: 60,
+          backgroundColor: AppColors.mutedBlue.withValues(alpha: 0.1),
+          backgroundImage: imageProvider,
+          child: imageProvider == null
+              ? Text(
+                  state.user.initials,
+                  style: AppTextStyles.heading(context)
+                      .copyWith(color: AppColors.mutedBlue),
+                )
+              : null,
+        ),
+        Positioned(
+          bottom: 0,
+          right: 0,
+          child: GestureDetector(
+            onTap: () => _showImageSourceSheet(context),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.mutedBlue,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              child: const Icon(Icons.camera_alt,
+                  color: Colors.white, size: 20),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12, left: 4),
@@ -161,18 +311,21 @@ void _showEditSheet(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Edit $fieldName",
-              style: AppTextStyles.sectionTitle(context)),
+          Text("Edit $fieldName", style: AppTextStyles.sectionTitle(context)),
           const SizedBox(height: 16),
           TextField(
             controller: controller,
             autofocus: true,
+            keyboardType: fieldName == 'Phone'
+                ? TextInputType.phone
+                : fieldName == 'Email'
+                    ? TextInputType.emailAddress
+                    : TextInputType.text,
             decoration: InputDecoration(
               filled: true,
               fillColor: AppColors.lightBackground.withValues(alpha: 0.5),
               border: OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(AppDimens.radiusInput),
+                borderRadius: BorderRadius.circular(AppDimens.radiusInput),
                 borderSide: BorderSide.none,
               ),
             ),
@@ -185,14 +338,14 @@ void _showEditSheet(
               onPressed: () async {
                 final value = controller.text.trim();
                 if (value.isEmpty) return;
-                Navigator.pop(context);
-
                 final cubit = context.read<ProfileCubit>();
+                Navigator.pop(context);
                 if (fieldName == 'Name') {
                   await cubit.updateName(value);
-                  debugPrint("Name updated to: $value");
                 } else if (fieldName == 'Email') {
                   await cubit.updateEmail(value);
+                } else if (fieldName == 'Phone') {
+                  await cubit.updatePhone(value);
                 }
               },
               style: ElevatedButton.styleFrom(
@@ -231,8 +384,7 @@ void _showImageSourceSheet(BuildContext context) {
             height: 4,
             width: 40,
             decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(2)),
+                color: Colors.grey, borderRadius: BorderRadius.circular(2)),
           ),
           const SizedBox(height: 20),
           ListTile(

@@ -11,31 +11,33 @@ class AppGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthCubit, AuthState>(
-      builder: (context, authState) {
-        return Stack(
-          children: [
-            //  MAIN FLOW
-            if (authState is AuthRestoring)
-              const Loader()
-            else if (authState is AuthSuccess)
-              const MainView()
-            else // covers AuthUnauthenticated, AuthError, AuthInitial
-              const LoginScreen(),
+    return BlocListener<AuthCubit, AuthState>(
+     listener: (context, state) {
+  if (state is AuthUnauthenticated) {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+},
+      child: BlocBuilder<AuthCubit, AuthState>(
+        builder: (context, authState) {
+          return Stack(
+            children: [
+              if (authState is AuthRestoring)
+                const Loader()
+              else if (authState is AuthSuccess)
+                const MainView()
+              else
+                const LoginScreen(),
 
-            //  GLOBAL BUS LOADER
-            BlocBuilder<LoaderCubit, bool>(
-              builder: (context, loading) {
-                if (!loading) return const SizedBox.shrink();
-
-                return const Positioned.fill(
-                  child: Loader(),
-                );
-              },
-            ),
-          ],
-        );
-      },
+              BlocBuilder<LoaderCubit, bool>(
+                builder: (context, loading) {
+                  if (!loading) return const SizedBox.shrink();
+                  return const Positioned.fill(child: Loader());
+                },
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

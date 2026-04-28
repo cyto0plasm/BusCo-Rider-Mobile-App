@@ -43,27 +43,37 @@ class AuthService {
   }
 
   // ─── Register ─────────────────────────────────────────────────────────────
-  Future<UserModel> register({
-    required String name,
-    required String email,
-    required String phone,
-    required String password,
-  }) async {
-    try {
-      final res = await _db.auth.signUp(
-        email: email,
-        password: password,
-        data: {'name': name, 'phone': phone},
-      );
-      return _buildAndPersist(res.user);
-    } on AuthApiException catch (e) {
-      throw AuthServiceException(e.message);
-    } on PostgrestException catch (e) {
-      throw AuthServiceException(_mapError(e.message));
-    } catch (e) {
-      throw AuthServiceException(e.toString());
-    }
+Future<UserModel> register({
+  required String name,
+  required String email,
+  required String phone,
+  required String password,
+}) async {
+  try {
+    debugPrint("📝 register start — email: $email, name: $name, phone: $phone");
+
+    final res = await _db.auth.signUp(
+      email: email,
+      password: password,
+      data: {'name': name, 'phone': phone},
+    );
+
+    debugPrint("✅ signUp done — user: ${res.user?.id}, session: ${res.session}");
+    debugPrint("✅ userMetadata: ${res.user?.userMetadata}");
+
+    return _buildAndPersist(res.user);
+  } on AuthApiException catch (e) {
+    debugPrint("❌ AuthApiException: ${e.message} | statusCode: ${e.statusCode}");
+    throw AuthServiceException(e.message);
+  } on PostgrestException catch (e) {
+    debugPrint("❌ PostgrestException: ${e.message} | code: ${e.code} | details: ${e.details}");
+    throw AuthServiceException(_mapError(e.message));
+  } catch (e, st) {
+    debugPrint("❌ Unknown error: $e");
+    debugPrint("$st");
+    throw AuthServiceException(e.toString());
   }
+}
 
   // ─── Logout ───────────────────────────────────────────────────────────────
   Future<void> logout() async {
@@ -96,6 +106,7 @@ Future<void> updatePassword({required String newPassword}) async {
   /// Fetches the profile row, merges auth email, builds UserModel, persists.
   Future<UserModel> _buildAndPersist(User? authUser) async {
     if (authUser == null) throw const AuthServiceException('Auth user is null');
+
 
     final profile = await _db
         .from('profiles')

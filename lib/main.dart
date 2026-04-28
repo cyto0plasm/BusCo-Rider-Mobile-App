@@ -8,6 +8,7 @@ import 'package:rider_app/cubit/auth/auth_cubit.dart';
 import 'package:rider_app/cubit/feedback/flash_cubit.dart';
 import 'package:rider_app/cubit/main/loader_cubit.dart';
 import 'package:rider_app/cubit/main/nav_cubit.dart';
+import 'package:rider_app/cubit/main/text_scale_cubit.dart';
 import 'package:rider_app/cubit/main/theme_cubit.dart';
 import 'package:rider_app/cubit/notification/cubit/notification_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
@@ -43,7 +44,9 @@ void main() async {
         BlocProvider(create: (_) => getIt<ThemeCubit>()),
         BlocProvider(create: (_) => getIt<FlashCubit>()),
         BlocProvider(create: (_) => getIt<LocaleCubit>()),
-        BlocProvider(create: (_) => getIt<LoaderCubit>()),
+            BlocProvider(create: (_) => getIt<TextScaleCubit>()),
+
+        BlocProvider(  create: (_) => getIt<LoaderCubit>(),),
         BlocProvider(create: (_) => getIt<NavCubit>()),
         BlocProvider(create: (_) => getIt<ProfileCubit>()),
         BlocProvider(create: (_) => getIt<TripCubit>()),

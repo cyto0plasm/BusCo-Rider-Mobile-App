@@ -4,90 +4,88 @@ import 'package:flutter/material.dart';
 
 
 // ─── Color Palette ────────────────────────────────────────────────────────────
-class AppColors {
-  // Primary Colors
-  static const Color cream     = Color(0xFFF7F8F0);
-  static const Color skyBlue   = Color(0xFF7AAACE);
-  static const Color lightBlue = Color(0xFF9CD5FF);
-  static const Color navyBlue  = Color(0xFF355872);
-  static const Color success   = Color(0xFF4CAF50);
-  static const Color danger    = Color(0xFFE05A5A);
-  static const Color amber     = Colors.amber;
-  // inputBg, divider, mutedText, hintText are defined in terms of the above colors
-static const Color white      = Color(0xFFFFFFFF);
-  static const Color inputBg    = Color(0xFFFFFFFF);
-  static       Color divider    = navyBlue.withOpacity(0.10);
-  static       Color mutedText  = navyBlue.withOpacity(0.45);
-  static       Color hintText   = navyBlue.withOpacity(0.35);
-}
+import 'package:flutter/material.dart';
 
- 
-// ─── Text Styles ──────────────────────────────────────────────────────────────
+import 'package:flutter/material.dart';
+
+import 'package:flutter/material.dart';
+
+class AppColors {
+  // ───────────────────────── BRAND ─────────────────────────
+  static const Color dustyBlue = Color(0xFF4A7FA5); // primary
+  static const Color mutedBlue = Color(0xFF6A9BBF); // secondary / hover
+  static const Color paleBlue  = Color(0xFFB8D4E8); // light tint
+
+  // ───────────────────────── STATUS ────────────────────────
+  static const Color success = Color(0xFF5A9E72);
+  static const Color danger  = Color(0xFFB94A4A);
+  static const Color warning = Color(0xFFCC8A3A);
+
+  // ───────────────────────── LIGHT THEME ───────────────────
+  static const Color lightBackground = Color(0xFFF5F3EE); // warm cream
+  static const Color lightSurface    = Color(0xFFFFFFFF); // pure white
+  static const Color lightCard       = Color(0xFFE8D9C0); // cream card
+
+  static const Color lightText       = Color(0xFF2A3540); // dark slate
+  static const Color lightMutedText  = Color(0xFF5A7080); // muted slate
+
+  // ───────────────────────── DARK THEME ────────────────────
+  static const Color darkBackground = Color(0xFF141C22); // deep slate
+  static const Color darkSurface    = Color(0xFF1E2A34); // lifted slate
+  static const Color darkCard       = Color(0xFF263340); // card
+
+  static const Color darkText       = Color(0xFFE8EFF5); // cool off-white
+  static const Color darkMutedText  = Color(0xFF7A9AB0); // muted blue-grey
+
+  // ───────────────────────── HELPERS ───────────────────────
+  static Color divider(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? const Color(0x1AFFFFFF)
+          : const Color(0x1A2A3540);
+}
 class AppTextStyles {
   AppTextStyles._();
- 
-  static const TextStyle heading = TextStyle(
-    color: AppColors.navyBlue,
-    fontSize: 22,
-    fontWeight: FontWeight.w700,
-  );
- 
-  static const TextStyle pageTitle = TextStyle(
-    color: AppColors.navyBlue,
-    fontSize: 18,
-    fontWeight: FontWeight.w700,
-  );
- 
-  static const TextStyle sectionTitle = TextStyle(
-    color: AppColors.navyBlue,
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
-  );
- 
-  static const TextStyle bodyBold = TextStyle(
-    color: AppColors.navyBlue,
-    fontWeight: FontWeight.w600,
-    fontSize: 14,
-  );
- 
-  static TextStyle muted = TextStyle(
-    color: AppColors.navyBlue.withOpacity(0.55),
-    fontSize: 12,
-  );
- 
-  static TextStyle label = TextStyle(
-    color: AppColors.navyBlue.withOpacity(0.50),
-    fontSize: 14,
-  );
- 
-  static TextStyle caption = TextStyle(
-    color: AppColors.navyBlue.withOpacity(0.40),
-    fontSize: 12,
-    height: 1.5,
-  );
- 
-  static const TextStyle buttonText = TextStyle(
-    fontSize: 15,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 0.2,
-  );
- 
-  // used on dark (navy) backgrounds
-  static const TextStyle headingLight = TextStyle(
-    color: AppColors.cream,
-    fontSize: 30,
-    fontWeight: FontWeight.w700,
-    height: 1.15,
-    letterSpacing: -0.5,
-  );
- 
-  static TextStyle subtitleLight = TextStyle(
-    color: AppColors.lightBlue.withOpacity(0.75),
-    fontSize: 14,
-    height: 1.5,
-  );
+
+  static TextStyle heading(BuildContext context) =>
+      Theme.of(context).textTheme.headlineSmall!.copyWith(
+        fontWeight: FontWeight.w700,
+      );
+
+  static TextStyle pageTitle(BuildContext context) =>
+      Theme.of(context).textTheme.titleLarge!.copyWith(
+        fontWeight: FontWeight.w700,
+      );
+
+  static TextStyle sectionTitle(BuildContext context) =>
+      Theme.of(context).textTheme.titleMedium!.copyWith(
+        fontWeight: FontWeight.w700,
+      );
+
+  static TextStyle bodyBold(BuildContext context) =>
+      Theme.of(context).textTheme.bodyMedium!.copyWith(
+        fontWeight: FontWeight.w600,
+      );
+
+  static TextStyle muted(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall!.copyWith(
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+      );
+
+  static TextStyle label(BuildContext context) =>
+      Theme.of(context).textTheme.bodySmall!.copyWith(
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+      );
+
+  static TextStyle caption(BuildContext context) =>
+      Theme.of(context).textTheme.labelSmall!.copyWith(
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+      );
+
+  static TextStyle buttonText(BuildContext context) =>
+      Theme.of(context).textTheme.labelLarge!.copyWith(
+        fontWeight: FontWeight.w700,
+      );
 }
- 
 // ─── Dimensions ───────────────────────────────────────────────────────────────
 class AppDimens {
   AppDimens._();
@@ -95,7 +93,8 @@ class AppDimens {
   static const double radiusInput  = 14.0;
   static const double radiusCard   = 32.0;
   static const double radiusButton = 14.0;
-  static const double paddingH     = 28.0;
+  static const double paddingH     = 16.0;
+  static const double paddingV     = 16.0;
   static const double fieldHeight  = 54.0;
   static const double buttonHeight = 54.0;
 }

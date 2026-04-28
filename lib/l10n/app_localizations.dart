@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'BusCo Rider'**
+  /// **'BusCo'**
   String get appName;
 
   /// No description provided for @welcomeBack.
@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to your account to continue'**
+  /// **'Sign in to continue'**
   String get signInSubtitle;
 
   /// No description provided for @accountLogin.
@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @credentialsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter your credentials below'**
+  /// **'Enter your details below'**
   String get credentialsSubtitle;
 
   /// No description provided for @email.
@@ -155,7 +155,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid email address'**
+  /// **'Enter a valid email'**
   String get emailInvalid;
 
   /// No description provided for @passwordRequired.
@@ -185,7 +185,7 @@ abstract class AppLocalizations {
   /// No description provided for @createAccount.
   ///
   /// In en, this message translates to:
-  /// **'Create an Account'**
+  /// **'Create Account'**
   String get createAccount;
 
   /// No description provided for @loggedIn.
@@ -198,7 +198,151 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Welcome back, {name}!'**
-  String welcomeUser(String name);
+  String welcomeUser(Object name);
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name'**
+  String get nameRequired;
+
+  /// No description provided for @nameTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at least 3 characters'**
+  String get nameTooShort;
+
+  /// No description provided for @phoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your phone number'**
+  String get phoneRequired;
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get phoneInvalid;
+
+  /// No description provided for @passwordTooShortLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get passwordTooShortLong;
+
+  /// No description provided for @confirmPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your password'**
+  String get confirmPasswordRequired;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @yourDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get yourDetails;
+
+  /// No description provided for @fillFieldsBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the fields below'**
+  String get fillFieldsBelow;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get createAccountButton;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @signInLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get signInLink;
+
+  /// No description provided for @joinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join BusCo and start riding'**
+  String get joinSubtitle;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a reset link to your email'**
+  String get resetPasswordSubtitle;
+
+  /// No description provided for @forgotYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get forgotYourPassword;
+
+  /// No description provided for @resetPasswordCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email linked to your account and we\'ll send you a reset link.'**
+  String get resetPasswordCaption;
+
+  /// No description provided for @resetLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link sent! Check your inbox.'**
+  String get resetLinkSent;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get sendResetLink;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Sign In'**
+  String get backToSignIn;
+
+  /// No description provided for @rememberPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember your password?'**
+  String get rememberPassword;
 }
 
 class _AppLocalizationsDelegate

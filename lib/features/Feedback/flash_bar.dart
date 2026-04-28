@@ -43,65 +43,55 @@ class _FlashContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _FlashConfig.from(state.type);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final config = _FlashConfig.from(state.type, colors);
 
     return Material(
       color: Colors.transparent,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-          // Dark pill background
-          color: const Color(0xFF141414),
-          borderRadius: BorderRadius.circular(50),
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: config.accentColor.withOpacity(0.25),
-            width: 1,
+            color: config.accent.withValues(alpha: 0.3),
           ),
           boxShadow: [
-            // Colored glow under the pill
             BoxShadow(
-              color: config.accentColor.withOpacity(0.18),
-              blurRadius: 20,
-              spreadRadius: -2,
+              color: Colors.black.withValues(alpha: theme.brightness == Brightness.dark ? 0.4 : 0.15),
+              blurRadius: 18,
               offset: const Offset(0, 6),
-            ),
-            BoxShadow(
-              color: Colors.black.withOpacity(0.55),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
             ),
           ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Colored icon pill
+            // Icon
             Container(
               width: 30,
               height: 30,
               decoration: BoxDecoration(
-                color: config.accentColor.withOpacity(0.15),
+                color: config.accent.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Center(
-                child: Icon(
-                  config.icon,
-                  color: config.accentColor,
-                  size: 16,
-                ),
+              child: Icon(
+                config.icon,
+                color: config.accent,
+                size: 16,
               ),
             ),
+
             const SizedBox(width: 10),
 
             // Message
             Expanded(
               child: Text(
                 state.message,
-                style: const TextStyle(
-                  fontSize: 13,
+                style: theme.textTheme.bodySmall!.copyWith(
+                  color: colors.onSurface,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFFEDEDED),
-                  letterSpacing: 0.1,
                   height: 1.3,
                 ),
                 maxLines: 2,
@@ -109,13 +99,13 @@ class _FlashContent extends StatelessWidget {
               ),
             ),
 
-            // Count badge
             if (state.count > 1) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: config.accentColor.withOpacity(0.2),
+                  color: config.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -123,8 +113,7 @@ class _FlashContent extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: config.accentColor,
-                    letterSpacing: 0.2,
+                    color: config.accent,
                   ),
                 ),
               ),
@@ -132,20 +121,19 @@ class _FlashContent extends StatelessWidget {
 
             const SizedBox(width: 8),
 
-            // Close button
             GestureDetector(
               onTap: () => context.read<FlashCubit>().hide(),
               child: Container(
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.07),
+                  color: colors.onSurface.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.close_rounded,
                   size: 14,
-                  color: Colors.white.withOpacity(0.45),
+                  color: colors.onSurface.withValues(alpha: 0.6),
                 ),
               ),
             ),
@@ -157,23 +145,23 @@ class _FlashContent extends StatelessWidget {
 }
 
 class _FlashConfig {
-  final Color accentColor;
+  final Color accent;
   final IconData icon;
 
-  const _FlashConfig({required this.accentColor, required this.icon});
+  const _FlashConfig({required this.accent, required this.icon});
 
-  factory _FlashConfig.from(FlashType type) {
+  factory _FlashConfig.from(FlashType type, ColorScheme colors) {
     return switch (type) {
-      FlashType.success => const _FlashConfig(
-          accentColor: Color(0xFF00E096), 
+      FlashType.success => _FlashConfig(
+          accent: colors.primary,
           icon: Icons.check_circle_rounded,
         ),
-      FlashType.error => const _FlashConfig(
-          accentColor: Color(0xFFFF4C6A), 
+      FlashType.error => _FlashConfig(
+          accent: colors.error,
           icon: Icons.warning_rounded,
         ),
-      FlashType.info => const _FlashConfig(
-          accentColor: Color(0xFF4DA8FF), 
+      FlashType.info => _FlashConfig(
+          accent: colors.secondary,
           icon: Icons.info_rounded,
         ),
     };

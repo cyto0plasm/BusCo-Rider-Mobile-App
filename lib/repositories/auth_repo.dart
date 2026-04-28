@@ -1,3 +1,4 @@
+import 'package:rider_app/core/helpers/user_storage.dart';
 import 'package:rider_app/services/auth_service.dart';
 import 'package:rider_app/models/user_model.dart';
 
@@ -14,36 +15,30 @@ class AuthRepository {
 
   // ─── Login ────────────────────────────────────────────────────────────────
 
-  Future<UserModel> login({
-    required String email,
-    required String password,
-  }) async {
-    _validateEmail(email);
-    _validatePassword(password);
-    return _service.login(email: email, password: password);
-  }
+Future<UserModel> login({
+  required String email,
+  required String password,
+}) async {
+  _validateEmail(email);
+  _validatePassword(password);
+  return _service.login(email: email, password: password); // ← no save here
+}
 
   // ─── Register ─────────────────────────────────────────────────────────────
+Future<UserModel?> register({
+  required String name,
+  required String email,
+  required String phone,
+  required String password,
+}) async {
+  _validateName(name);
+  _validateEmail(email);
+  _validatePhone(phone);
+  _validatePassword(password);
+  return _service.register(name: name, email: email, phone: phone, password: password); // ← no save here
+}
 
-  Future<UserModel> register({
-    required String name,
-    required String email,
-    required String phone,
-    required String password,
-  }) async {
-    _validateName(name);
-    _validateEmail(email);
-    _validatePhone(phone);
-    _validatePassword(password);
-    return _service.register(
-      name:     name,
-      email:    email,
-      phone:    phone,
-      password: password,
-    );
-  }
-
-  // ─── Logout ───────────────────────────────────────────────────────────────
+ // ─── Logout ───────────────────────────────────────────────────────────────
 
   Future<void> logout() => _service.logout();
 
@@ -53,6 +48,8 @@ class AuthRepository {
     _validateEmail(email);
     return _service.sendResetEmail(email: email);
   }
+  Future<void> updatePassword({required String newPassword}) =>
+    _service.updatePassword(newPassword: newPassword);
 
   // ─── Validators ───────────────────────────────────────────────────────────
 

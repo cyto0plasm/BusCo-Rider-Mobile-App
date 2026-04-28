@@ -1,48 +1,43 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:rider_app/core/app_constants.dart';
-import 'package:rider_app/cubit/auth/auth_cubit.dart'; 
+import 'package:rider_app/cubit/auth/auth_cubit.dart';
+import 'package:rider_app/features/Feedback/error_screen.dart';
+
 import 'package:rider_app/features/auth/login_screen.dart';
 import 'package:rider_app/features/auth/register_screen.dart';
 import 'package:rider_app/features/auth/reset_password.dart';
-import 'package:rider_app/features/home_view.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rider_app/features/main/main_view.dart'; // 👈 IMPORTANT
 
-class AppRouter{
-
-Route generateRoute(RouteSettings settings){
+class AppRouter {
+  Route generateRoute(RouteSettings settings) {
     switch (settings.name) {
+      
       case AppRoutes.login:
-        return MaterialPageRoute(builder: (_) =>LoginScreen());
+        return MaterialPageRoute(builder: (_) => const LoginScreen());
+
       case AppRoutes.register:
-        return MaterialPageRoute(builder: (_) => RegisterScreen());
+        return MaterialPageRoute(builder: (_) => const RegisterScreen());
+
       case AppRoutes.resetPassword:
-        return MaterialPageRoute(builder: (_) =>ResetPasswordScreen());
+        return MaterialPageRoute(builder: (_) => const ResetPasswordScreen());
+
       case AppRoutes.home:
-        return MaterialPageRoute(builder: (_) =>HomeView());
-      // case AppRoutes.wallet:
-      //   return MaterialPageRoute(builder: (_) =>WalletView());
-      // case AppRoutes.history:
-      //   return MaterialPageRoute(builder: (_) =>TripHistoryView());
-      // case AppRoutes.profile:
-      //   return MaterialPageRoute(builder: (_) =>ProfileView());
-      // case AppRoutes.transfer:
-      //   return MaterialPageRoute(builder: (_) =>TransferView());
-      // case AppRoutes.notifs:
-      //   return MaterialPageRoute(builder: (_) =>NotificationsView());
-      // case AppRoutes.favorite:
-      //   return MaterialPageRoute(builder: (_) =>FavoriteBusView());
-      case AppRoutes.home:
-      // Guard — if somehow someone reaches /home without auth, redirect to login
         return MaterialPageRoute(
           builder: (context) {
             final state = context.read<AuthCubit>().state;
-            if (state is AuthSuccess) return const HomeView();
+
+            if (state is AuthSuccess) {
+              return const MainView(); 
+            }
+
             return const LoginScreen();
           },
         );
+
       default:
-        return MaterialPageRoute(builder: (_) => const Scaffold(body: Center(child: Text('Unknown Route'))));
+        return MaterialPageRoute(builder: (_) => const ErrorScreen());
     }
   }
-  }
+}

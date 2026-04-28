@@ -34,108 +34,116 @@ class AppTextField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final FocusNode?             focusNode;
-  final FocusNode?             nextFocusNode;
-  final String                 label;
-  final String?                hint;
-  final IconData               icon;
-  final bool                   obscure;
-  final TextInputAction        textInputAction;
-  final TextInputType?         keyboardType;
-  final VoidCallback?          onEditingComplete;
-  final Widget?                suffixIcon;
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
+  final String label;
+  final String? hint;
+  final IconData icon;
+  final bool obscure;
+  final TextInputAction textInputAction;
+  final TextInputType? keyboardType;
+  final VoidCallback? onEditingComplete;
+  final Widget? suffixIcon;
   final String? Function(String?)? validator;
-  final bool                   enabled;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return TextFormField(
-      controller:          controller,
-      focusNode:           focusNode,
-      obscureText:         obscure,
-      textInputAction:     textInputAction,
-      keyboardType:        keyboardType,
-      enabled:             enabled,
-      onEditingComplete: onEditingComplete ??
-          (nextFocusNode != null
-              ? () => FocusScope.of(context).requestFocus(nextFocusNode)
-              : () => FocusScope.of(context).unfocus()),
+      controller: controller,
+      focusNode: focusNode,
+      obscureText: obscure,
+      textInputAction: textInputAction,
+      keyboardType: keyboardType,
+      enabled: enabled,
       validator: validator,
-      style: const TextStyle(
-        color:      AppColors.navyBlue,
-        fontSize:   15,
+
+      onFieldSubmitted: (_) {
+        if (onEditingComplete != null) {
+          onEditingComplete!();
+        } else if (nextFocusNode != null) {
+          FocusScope.of(context).requestFocus(nextFocusNode);
+        } else {
+          FocusScope.of(context).unfocus();
+        }
+      },
+
+      style: TextStyle(
+        color: colors.onSurface,
+        fontSize: 15,
         fontWeight: FontWeight.w500,
       ),
+
       decoration: InputDecoration(
-        labelText:  label,
-        hintText:   hint,
-        labelStyle: AppTextStyles.label,
-        hintStyle: TextStyle(
-          color:    AppColors.hintText,
-          fontSize: 14,
-        ),
-        floatingLabelStyle: const TextStyle(
-          color:      AppColors.skyBlue,
-          fontSize:   13,
+        labelText: label,
+        hintText: hint,
+
+        labelStyle: TextStyle(color: colors.onSurface.withValues(alpha: 0.7)),
+        hintStyle: TextStyle(color: colors.onSurface.withValues(alpha: 0.4)),
+
+        floatingLabelStyle: TextStyle(
+          color: colors.primary,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        prefixIcon: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Icon(icon, color: AppColors.skyBlue, size: 20),
+
+        prefixIcon: Icon(icon, color: colors.primary, size: 20),
+
+        suffixIcon: suffixIcon,
+
+        filled: true,
+        fillColor: colors.surface,
+
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
         ),
-        prefixIconConstraints: const BoxConstraints(minWidth: 52),
-        suffixIcon: suffixIcon != null
-            ? Padding(
-                padding: const EdgeInsets.only(right: 14),
-                child: suffixIcon,
-              )
-            : null,
-        filled:         true,
-        fillColor:      AppColors.inputBg,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusInput),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
-            color: AppColors.lightBlue.withOpacity(0.35),
+            color: colors.primary.withValues(alpha: 0.2),
             width: 1.5,
           ),
         ),
+
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusInput),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
-            color: AppColors.lightBlue.withOpacity(0.35),
+            color: colors.primary.withValues(alpha: 0.2),
             width: 1.5,
           ),
         ),
+
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusInput),
-          borderSide: const BorderSide(color: AppColors.skyBlue, width: 2),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusInput),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
-            color: AppColors.lightBlue.withOpacity(0.15),
+            color: colors.primary,
+            width: 2,
+          ),
+        ),
+
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(
+            color: colors.error,
             width: 1.5,
           ),
         ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusInput),
-          borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-        ),
+
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusInput),
-          borderSide: const BorderSide(color: AppColors.danger, width: 2),
-        ),
-        errorStyle: const TextStyle(
-          color:      AppColors.danger,
-          fontSize:   12,
-          fontWeight: FontWeight.w500,
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(
+            color: colors.error,
+            width: 2,
+          ),
         ),
       ),
     );
   }
 }
-
 /// Password variant of [AppTextField] — manages its own visibility toggle.
 class AppPasswordField extends StatefulWidget {
   const AppPasswordField({
@@ -149,12 +157,12 @@ class AppPasswordField extends StatefulWidget {
     this.validator,
   });
 
-  final TextEditingController      controller;
-  final FocusNode?                 focusNode;
-  final FocusNode?                 nextFocusNode;
-  final String?                    label;
-  final TextInputAction            textInputAction;
-  final VoidCallback?              onEditingComplete;
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
+  final String? label;
+  final TextInputAction textInputAction;
+  final VoidCallback? onEditingComplete;
   final String? Function(String?)? validator;
 
   @override
@@ -166,23 +174,25 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return AppTextField(
-      controller:       widget.controller,
-      focusNode:        widget.focusNode,
-      nextFocusNode:    widget.nextFocusNode,
-      label:             widget.label ?? context.l.password,
-      icon:             Icons.lock_outline_rounded,
-      obscure:          !_visible,
-      textInputAction:  widget.textInputAction,
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      nextFocusNode: widget.nextFocusNode,
+      label: widget.label ?? 'Password',
+      icon: Icons.lock_outline_rounded,
+      obscure: !_visible,
+      textInputAction: widget.textInputAction,
       onEditingComplete: widget.onEditingComplete,
-      validator:        widget.validator,
+      validator: widget.validator,
       suffixIcon: GestureDetector(
         onTap: () => setState(() => _visible = !_visible),
         child: Icon(
           _visible
               ? Icons.visibility_outlined
               : Icons.visibility_off_outlined,
-          color: AppColors.navyBlue.withOpacity(0.4),
+          color: colors.onSurface.withValues(alpha: 0.5),
           size: 20,
         ),
       ),

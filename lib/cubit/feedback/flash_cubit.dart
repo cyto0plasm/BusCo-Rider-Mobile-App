@@ -40,8 +40,8 @@ class FlashCubit extends Cubit<FlashState> {
     _hideTimer?.cancel();
 
     final isSame = state.type == type &&
-                   state.message == message &&
-                   state.visible;
+        state.message == message &&
+        state.visible;
 
     emit(state.copyWith(
       message: message,
@@ -54,8 +54,8 @@ class FlashCubit extends Cubit<FlashState> {
   }
 
   void success(String message) => show(FlashType.success, message);
-  void error(String message)   => show(FlashType.error, message);
-  void info(String message)    => show(FlashType.info, message);
+  void error(String message) => show(FlashType.error, message);
+  void info(String message) => show(FlashType.info, message);
 
   void hide() {
     _hideTimer?.cancel();
@@ -64,7 +64,7 @@ class FlashCubit extends Cubit<FlashState> {
 
   @override
   Future<void> close() async {
-    _hideTimer?.cancel(); //  just cancel timer, then let Cubit close normally
+    _hideTimer?.cancel();
     return super.close();
   }
 }

@@ -1,0 +1,41 @@
+CREATE OR REPLACE FUNCTION public.register_passenger(p_name text, p_email text, p_phone text, p_password text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+AS $function$
+DECLARE
+  v_uid  INT;
+  v_wid  INT;
+  v_hash TEXT;
+BEGIN
+  IF (SELECT COUNT(*) FROM users WHERE email = p_email) > 0 THEN
+    RAISE EXCEPTION 'An account with this email already exists.';
+  END IF;
+
+  v_hash := extensions.crypt(p_password, extensions.gen_salt('bf', 12));
+
+  INSERT INTO users (name, email, phone, password_hash, count_trips_daily)
+       VALUES (p_name, p_email, p_phone, v_hash, 0)
+    RETURNING user_id INTO v_uid;
+
+  -- If this fails, the whole function rolls back including the user insert
+  BEGIN
+    INSERT INTO wallets (user_id, balance, currency)
+         VALUES (v_uid, 0.00, 'EGP')
+      RETURNING wallet_id INTO v_wid;
+  EXCEPTION WHEN unique_violation THEN
+    -- Wallet already exists (retry case), just fetch it
+    v_wid := (SELECT wallet_id FROM wallets WHERE user_id = v_uid);
+  END;
+
+  RETURN jsonb_build_object(
+    'user_id',    v_uid,
+    'name',       p_name,
+    'email',      p_email,
+    'phone',      p_phone,
+    'avatar_url', NULL,
+    'wallet_id',  v_wid,
+    'created_at', NOW()
+  );
+END;
+$function$

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rider_app/core/app_constants.dart';
+import 'package:rider_app/app_gate.dart';
 import 'package:rider_app/core/app_router.dart';
 import 'package:rider_app/core/app_theme.dart';
 import 'package:rider_app/core/localization/locale_cubit.dart';
-import 'package:rider_app/core/ui_constants.dart';
-import 'package:rider_app/cubit/auth/auth_cubit.dart';
+import 'package:rider_app/cubit/main/theme_cubit.dart';
 import 'package:rider_app/features/Feedback/flash_bar.dart';
-import 'package:rider_app/features/auth/auth_widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/l10n/app_localizations.dart';
+
 
 class RiderApp extends StatelessWidget {
   final Locale initialLocale;
@@ -20,43 +19,29 @@ class RiderApp extends StatelessWidget {
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
-      builder: (context, child) => BlocBuilder<LocaleCubit, Locale>(
-        builder: (context, locale) => BlocBuilder<AuthCubit, AuthState>(
-  builder: (context, authState) {
-    if (authState is AuthRestoring) {
-      // Show splash/loading — no flash, no wrong screen
-      return MaterialApp(
-        home: Scaffold(
-          backgroundColor: AppColors.navyBlue,
-          body: Center(
-            child: CircularProgressIndicator(color: AppColors.skyBlue),
-          ),
-        ),
-      );
-    }
-    return MaterialApp(
-      title: 'BusCo Rider',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: locale,
-      initialRoute: authState is AuthSuccess
-          ? AppRoutes.home
-          : AppRoutes.login,
-      onGenerateRoute: AppRouter().generateRoute,
-      builder: (context, child) => FlashBar(
-        child: Stack(
-          children: [
-            const AuthBackground(size: Size(375, 812)),
-            child ?? const SizedBox(),
-          ],
-        ),
-      ),
-    );
-  },
-),
-      ),
+      builder: (context, child) {
+        return BlocBuilder<LocaleCubit, Locale>(
+          builder: (context, locale) {
+            return BlocBuilder<ThemeCubit, ThemeMode>(
+              builder: (context, themeMode) {
+                return MaterialApp(
+                  title: 'BusCo Rider',
+                  debugShowCheckedModeBanner: false,
+                  theme:      AppTheme.light,
+                  darkTheme:  AppTheme.dark,
+                  themeMode:  themeMode,
+                  locale: locale,
+                  onGenerateRoute: AppRouter().generateRoute,
+                  localizationsDelegates: AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  builder: (context, child) => FlashBar(child: child!),
+                  home: const AppGate(),
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 }

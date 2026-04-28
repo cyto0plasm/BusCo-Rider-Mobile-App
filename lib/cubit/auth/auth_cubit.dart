@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rider_app/core/di.dart';
+import 'package:rider_app/cubit/main/loader_cubit.dart';
 import 'package:rider_app/models/user_model.dart';
 import 'package:rider_app/repositories/auth_repo.dart';
 import 'package:rider_app/services/auth_service.dart';
@@ -7,7 +10,8 @@ import 'package:rider_app/services/auth_service.dart';
 part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit(this._repository) : super(AuthInitial());
+  AuthCubit(this._repository) : super(AuthRestoring());
+  
 
   final AuthRepository _repository;
 
@@ -22,23 +26,41 @@ class AuthCubit extends Cubit<AuthState> {
   // ─── Login ────────────────────────────────────────────────────────────────
 
   Future<void> login({
-    required String email,
-    required String password,
-  }) async {
-    emit(AuthLoading());
-    try {
-      final user = await _repository.login(
-        email:    email,
-        password: password,
-      );
-      emit(AuthSuccess(user: user));
-    } on AuthServiceException catch (e) {
-      emit(AuthError(e.message));
-    } catch (e) {
-      emit(AuthError('Something went wrong. Please try again.'));
-    }
-  }
+  required String email,
+  required String password,
+}) async {
+  final loader = getIt<LoaderCubit>();
+  loader.show();
 
+  try {
+    final user = await _repository.login(
+  email: email,
+  password: password,
+).timeout(
+  const Duration(seconds: 10),
+  onTimeout: () {
+    throw Exception("Login timeout. Check internet connection.");
+  },
+);
+
+    emit(AuthSuccess(user: user));
+  } on AuthServiceException catch (e) {
+    emit(AuthError(e.message));
+  } 
+//   catch (e, stack) {
+//     debugPrint('❌ LOGIN ERROR: $e');
+//   debugPrint('📍 STACK TRACE: $stack');
+
+//   emit(AuthError(e.toString()));
+// }
+
+  catch (e) {
+    emit(AuthError('Something went wrong. Please try again.'));
+  } 
+  finally {
+    loader.hide(); // ALWAYS runs
+  }
+}
   // ─── Register ─────────────────────────────────────────────────────────────
 
   Future<void> register({
@@ -47,7 +69,8 @@ class AuthCubit extends Cubit<AuthState> {
     required String phone,
     required String password,
   }) async {
-    emit(AuthLoading());
+    final loader = getIt<LoaderCubit>();
+    loader.show(); 
     try {
       final user = await _repository.register(
         name:     name,
@@ -55,29 +78,39 @@ class AuthCubit extends Cubit<AuthState> {
         phone:    phone,
         password: password,
       );
+      if (user == null) {
+  emit(AuthError('Something went wrong'));
+  return;
+}
       emit(AuthSuccess(user: user));
     } on AuthServiceException catch (e) {
       emit(AuthError(e.message));
     } catch (e) {
-      emit(AuthError('Registration failed. Please try again.'));
-    }
+      // emit(AuthError('Registration failed. Please try again.'));
+       debugPrint('REGISTER ERROR: $e');
+  emit(AuthError(e.toString()));
+    }finally {
+  loader.hide();
+}
   }
   // ─── Logout ──────────────────────────────────────────────────────────────
 Future<void> logout() async {
-  // emit(AuthRestoring());
+  final loader = getIt<LoaderCubit>();
+  loader.show();
   await _repository.logout();
-  emit(AuthInitial());
+  loader.hide();
+  emit(AuthUnauthenticated()); // was AuthInitial
 }
 
 // ─── Restore session on app launch ───────────────────────────────────────
 Future<void> restoreSession() async {
-  emit(AuthRestoring()); // ← immediately block UI
+  emit(AuthRestoring());
   await _repository.restoreSession();
   final user = _repository.currentUser;
   if (user != null) {
     emit(AuthSuccess(user: user));
   } else {
-    emit(AuthInitial());
+    emit(AuthUnauthenticated()); // was AuthInitial
   }
 }
 
@@ -95,7 +128,22 @@ Future<void> restoreSession() async {
     }
   }
 
+Future<void> updatePassword({required String newPassword}) async {
+  final loader = getIt<LoaderCubit>();
+  loader.show();
+  try {
+    await _repository.updatePassword(newPassword: newPassword);
+    emit(AuthUnauthenticated());
+  } on AuthServiceException catch (e) {
+    emit(AuthError(e.message));
+  } catch (e) {
+    emit(AuthError('Could not update password. Please try again.'));
+  } finally {
+    loader.hide();
+  }
+}
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
-  void resetState() => emit(AuthInitial());
+  void resetState() => emit(AuthUnauthenticated()); // was AuthInitial
+
 }

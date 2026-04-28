@@ -1,27 +1,46 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:rider_app/core/ui_constants.dart';
 
 class AppTheme {
-  static ThemeData get light => ThemeData(
-        textTheme: GoogleFonts.poppinsTextTheme(),
-        scaffoldBackgroundColor: AppColors.cream,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.navyBlue,
-          primary: AppColors.navyBlue,
-          secondary: AppColors.skyBlue,
-          background: AppColors.cream,
-        ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: AppColors.cream,
-          elevation: 0,
-          iconTheme: const IconThemeData(color: AppColors.navyBlue),
-          titleTextStyle: GoogleFonts.poppins(
-            color: AppColors.navyBlue,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        useMaterial3: true,
-      );
+  static final light = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+
+    colorScheme: const ColorScheme.light(
+      primary:   AppColors.dustyBlue,
+      secondary: AppColors.mutedBlue,
+
+      surface:   AppColors.lightSurface,
+
+      onPrimary: Colors.white,
+      onSurface: AppColors.lightText,
+
+      error: AppColors.danger,
+    ),
+
+    scaffoldBackgroundColor: AppColors.lightBackground,
+    dividerColor: Color(0x1A2A3540),
+    fontFamily: 'YourFont',
+  );
+
+  static final dark = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+
+    colorScheme: const ColorScheme.dark(
+      primary:   AppColors.mutedBlue,
+      secondary: AppColors.paleBlue,
+
+      surface:   AppColors.darkSurface,
+
+      onPrimary: Colors.white,
+      onSurface: AppColors.darkText,
+
+      error: AppColors.danger,
+    ),
+
+    scaffoldBackgroundColor: AppColors.darkBackground,
+    dividerColor: Color(0x1AFFFFFF),
+    fontFamily: 'YourFont',
+  );
 }

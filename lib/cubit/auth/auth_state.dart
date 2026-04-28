@@ -2,8 +2,6 @@ part of 'auth_cubit.dart';
 
 abstract class AuthState {}
 
-/// Initial — nothing has happened yet.
-class AuthInitial extends AuthState {}
 
 /// Async operation in progress — show loading indicator.
 class AuthLoading extends AuthState {}
@@ -25,3 +23,5 @@ class AuthEmailSent extends AuthState {}
 
 //app is checking disk, don't render yet
 class AuthRestoring extends AuthState {}
+
+final class AuthUnauthenticated extends AuthState {}

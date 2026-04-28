@@ -1,9 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:rider_app/core/helpers/user_storage.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rider_app/models/user_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthServiceException implements Exception {
-  AuthServiceException(this.message);
+  const AuthServiceException(this.message);
   final String message;
 }
 
@@ -13,12 +14,12 @@ class AuthService {
   UserModel? _cachedUser;
   UserModel? get currentUser => _cachedUser;
 
-  // ─── Restore from disk ────────────────────────────────────────────────────
+  // ─── Restore session from disk ────────────────────────────────────────────
   Future<void> restoreSession() async {
     final user = await UserStorage.get();
     if (user == null) return;
     _cachedUser = user;
-    _db.headers['x-passenger-id'] = user.userId.toString();
+    _db.headers['x-passenger-id'] = user.userId;
   }
 
   // ─── Login ────────────────────────────────────────────────────────────────
@@ -27,15 +28,17 @@ class AuthService {
     required String password,
   }) async {
     try {
-      final data = await _db.rpc('passenger_login', params: {
-        'p_email':    email,
-        'p_password': password,
-      });
-      final user = UserModel.fromJson(data as Map<String, dynamic>);
-      await _persistUser(user);
-      return user;
+      final res = await _db.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      return _buildAndPersist(res.user);
+    } on AuthApiException catch (e) {
+      throw AuthServiceException(e.message);
     } on PostgrestException catch (e) {
       throw AuthServiceException(_mapError(e.message));
+    } catch (e) {
+      throw AuthServiceException(e.toString());
     }
   }
 
@@ -47,22 +50,24 @@ class AuthService {
     required String password,
   }) async {
     try {
-      final data = await _db.rpc('register_passenger', params: {
-        'p_name':     name,
-        'p_email':    email,
-        'p_phone':    phone,
-        'p_password': password,
-      });
-      final user = UserModel.fromJson(data as Map<String, dynamic>);
-      await _persistUser(user);
-      return user;
+      final res = await _db.auth.signUp(
+        email: email,
+        password: password,
+        data: {'name': name, 'phone': phone},
+      );
+      return _buildAndPersist(res.user);
+    } on AuthApiException catch (e) {
+      throw AuthServiceException(e.message);
     } on PostgrestException catch (e) {
       throw AuthServiceException(_mapError(e.message));
+    } catch (e) {
+      throw AuthServiceException(e.toString());
     }
   }
 
   // ─── Logout ───────────────────────────────────────────────────────────────
   Future<void> logout() async {
+    await _db.auth.signOut();
     await UserStorage.clear();
     _db.headers.remove('x-passenger-id');
     _cachedUser = null;
@@ -70,13 +75,50 @@ class AuthService {
 
   // ─── Reset Password ───────────────────────────────────────────────────────
   Future<void> sendResetEmail({required String email}) async {
-    throw AuthServiceException('Password reset is not available yet.');
+  try {
+    await _db.auth.resetPasswordForEmail(email);
+  } on AuthApiException catch (e) {
+    throw AuthServiceException(e.message);
   }
+}
+Future<void> updatePassword({required String newPassword}) async {
+  try {
+    await _db.auth.updateUser(
+      UserAttributes(password: newPassword),
+    );
+  } on AuthApiException catch (e) {
+    throw AuthServiceException(e.message);
+  }
+}
 
   // ─── Private ──────────────────────────────────────────────────────────────
+
+  /// Fetches the profile row, merges auth email, builds UserModel, persists.
+  Future<UserModel> _buildAndPersist(User? authUser) async {
+    if (authUser == null) throw const AuthServiceException('Auth user is null');
+
+    final profile = await _db
+        .from('profiles')
+        .select()
+        .eq('id', authUser.id)
+        .maybeSingle();
+
+    if (profile == null) {
+      throw const AuthServiceException('Profile not found. Check trigger/RLS.');
+    }
+
+    final user = UserModel.fromJson({
+      ...profile,
+      'email': authUser.email,
+    });
+
+    await _persistUser(user);
+    return user;
+  }
+
   Future<void> _persistUser(UserModel user) async {
     await UserStorage.save(user);
-    _db.headers['x-passenger-id'] = user.userId.toString();
+    _db.headers['x-passenger-id'] = user.userId;
     _cachedUser = user;
   }
 

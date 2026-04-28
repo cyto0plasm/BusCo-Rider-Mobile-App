@@ -1,5 +1,5 @@
 class UserModel {
-  final int     userId;
+  final String     userId;
   final String  name;
   final String  email;
   final String  phone;
@@ -19,16 +19,15 @@ class UserModel {
 
   // Matches exactly what passenger_login + register_passenger return:
   // { user_id, name, email, phone, avatar_url, wallet_id, created_at }
-  factory UserModel.fromJson(Map<String, dynamic> j) => UserModel(
-    userId:    j['user_id']    as int,
-    name:      j['name']       as String,
-    email:     j['email']      as String,
-    phone:     j['phone']      as String,
-    avatarUrl: j['avatar_url'] as String?,
-    walletId:  j['wallet_id']  as int?,
-    createdAt: j['created_at'] as String?,
-  );
-
+factory UserModel.fromJson(Map<String, dynamic> j) => UserModel(
+  userId:    (j['user_id'] ?? j['id']) as String,  // handles both DB and storage
+  name:      j['name']       as String,
+  email:     j['email']      as String,
+  phone:     (j['phone']     as String?) ?? '',
+  avatarUrl: j['avatar_url'] as String?,
+  walletId:  j['wallet_id']  as int?,
+  createdAt: j['created_at'] as String?,
+);
   Map<String, dynamic> toJson() => {
     'user_id':    userId,
     'name':       name,

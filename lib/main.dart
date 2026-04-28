@@ -6,23 +6,24 @@ import 'package:rider_app/core/localization/locale_cubit.dart';
 import 'package:rider_app/core/localization/locale_service.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
 import 'package:rider_app/cubit/feedback/flash_cubit.dart';
+import 'package:rider_app/cubit/main/loader_cubit.dart';
+import 'package:rider_app/cubit/main/nav_cubit.dart';
+import 'package:rider_app/cubit/main/theme_cubit.dart';
 import 'package:rider_app/cubit/notification/cubit/notification_cubit.dart';
+import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/trip/cubit/trip_cubit.dart';
 import 'package:rider_app/cubit/wallet/wallet_cubit.dart';
 import 'package:rider_app/rider-app.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-void main() async {                          // ← add async
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await dotenv.load(fileName: ".env");
-   // Supabase first — before anything else
   await Supabase.initialize(
     url: dotenv.env['SUPABASE_URL'] ?? '',
     anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
   );
-
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -33,23 +34,26 @@ void main() async {                          // ← add async
 
   setupDI();
 
-  await getIt<AuthCubit>().restoreSession();
-
   final initialLocale = await LocaleService.resolveLocale();
 
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => getIt<AuthCubit>()),  
+        BlocProvider(create: (_) => getIt<AuthCubit>()),
+        BlocProvider(create: (_) => getIt<ThemeCubit>()),
         BlocProvider(create: (_) => getIt<FlashCubit>()),
         BlocProvider(create: (_) => getIt<LocaleCubit>()),
-
+        BlocProvider(create: (_) => getIt<LoaderCubit>()),
+        BlocProvider(create: (_) => getIt<NavCubit>()),
+        BlocProvider(create: (_) => getIt<ProfileCubit>()),
         BlocProvider(create: (_) => getIt<TripCubit>()),
         BlocProvider(create: (_) => getIt<WalletCubit>()),
         BlocProvider(create: (_) => getIt<NotificationCubit>()),
-
       ],
-      child: RiderApp(initialLocale: initialLocale),       
+      child: RiderApp(initialLocale: initialLocale),
     ),
   );
+
+  // ← moved here, runs after first frame paints
+  await getIt<AuthCubit>().restoreSession();
 }

@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appName": "باصكو رايدر",
+  "appName": "باصكو",
   "welcomeBack": "مرحباً بعودتك",
   "signInSubtitle": "سجّل دخولك للمتابعة",
   "accountLogin": "تسجيل الدخول",
@@ -16,5 +16,31 @@
   "newToApp": "جديد على باصكو رايدر؟",
   "createAccount": "إنشاء حساب",
   "loggedIn": "تم تسجيل الدخول بنجاح",
-  "welcomeUser": "أهلاً بعودتك، {name}!"
+  "welcomeUser": "أهلاً بعودتك، {name}!",
+  "fullName": "الاسم الكامل",
+  "phoneNumber": "رقم الهاتف",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "nameRequired": "الاسم مطلوب",
+  "nameTooShort": "يجب أن يكون الاسم 3 أحرف على الأقل",
+  "phoneRequired": "رقم الهاتف مطلوب",
+  "phoneInvalid": "أدخل رقم هاتف صحيح",
+  "passwordTooShortLong": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+  "confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
+  "passwordsDoNotMatch": "كلمات المرور غير متطابقة",
+  "yourDetails": "بياناتك",
+  "fillFieldsBelow": "أدخل البيانات في الحقول أدناه",
+  "createAccountButton": "إنشاء الحساب",
+  "alreadyHaveAccount": "لديك حساب بالفعل؟",
+  "signInLink": "تسجيل الدخول",
+  "joinSubtitle": "انضم إلى باصكو وابدأ رحلتك",
+
+
+  "resetPassword": "إعادة تعيين كلمة المرور",
+"resetPasswordSubtitle": "سنرسل رابط إعادة التعيين إلى بريدك",
+"forgotYourPassword": "نسيت كلمة المرور؟",
+"resetPasswordCaption": "أدخل البريد الإلكتروني المرتبط بحسابك وسنرسل لك رابط إعادة التعيين.",
+"resetLinkSent": "تم إرسال الرابط! تحقق من بريدك الوارد.",
+"sendResetLink": "إرسال رابط إعادة التعيين",
+"backToSignIn": "العودة لتسجيل الدخول",
+"rememberPassword": "تتذكر كلمة المرور؟"
 }

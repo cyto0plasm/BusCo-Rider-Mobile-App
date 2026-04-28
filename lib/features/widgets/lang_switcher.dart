@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/core/localization/locale_cubit.dart';
-import 'package:rider_app/core/ui_constants.dart'; // AppColors
+import 'package:rider_app/core/ui_constants.dart';
 
 class LangSwitcher extends StatelessWidget {
   const LangSwitcher({super.key});
@@ -9,85 +9,103 @@ class LangSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = context.watch<LocaleCubit>().state;
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    return _SwitcherShell(
+      children: [
+        _PillOption(
+          label: 'EN',
+          isActive: current.languageCode == 'en',
+          onTap: () => context.read<LocaleCubit>().setLocale(const Locale('en')),
+        ),
+        _PillOption(
+          label: 'ع',
+          isActive: current.languageCode == 'ar',
+          onTap: () => context.read<LocaleCubit>().setLocale(const Locale('ar')),
+        ),
+      ],
+    );
+  }
+}
+
+// ─── Shared shell used by both switchers ──────────────────────────────────────
+
+class _SwitcherShell extends StatelessWidget {
+  const _SwitcherShell({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        // Sits on navyBlue — white at low opacity reads as a soft inset
-        color: Colors.white.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(50),
+        color: isDark
+            ? AppColors.darkBackground.withValues(alpha: 0.6)
+            : AppColors.lightBackground,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Colors.white.withOpacity(0.15),
+          color: AppColors.divider(context),
           width: 1,
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          _LangOption(
-            label: 'EN',
-            locale: const Locale('en'),
-            current: current,
-          ),
-          const SizedBox(width: 2),
-          _LangOption(
-            label: 'ع',
-            locale: const Locale('ar'),
-            current: current,
-          ),
-        ],
+        children: children,
       ),
     );
   }
 }
 
-class _LangOption extends StatelessWidget {
-  const _LangOption({
+// ─── Shared pill option ───────────────────────────────────────────────────────
+
+class _PillOption extends StatelessWidget {
+  const _PillOption({
     required this.label,
-    required this.locale,
-    required this.current,
+    required this.isActive,
+    required this.onTap,
+    this.icon,
   });
 
   final String label;
-  final Locale locale;
-  final Locale current;
+  final bool isActive;
+  final VoidCallback onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final isActive = current.languageCode == locale.languageCode;
+    final cs = Theme.of(context).colorScheme;
 
     return GestureDetector(
-      onTap: () => context.read<LocaleCubit>().setLocale(locale),
+      onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        padding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          // Active → skyBlue pill, same as Sign In button accent
-          color: isActive ? AppColors.skyBlue : Colors.transparent,
-          borderRadius: BorderRadius.circular(50),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: AppColors.skyBlue.withOpacity(0.40),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : [],
+          color: isActive ? cs.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
-            color: isActive
-                ? AppColors.white              // solid white on skyBlue pill
-                : Colors.white.withOpacity(0.45), // dim white when inactive
-          ),
-        ),
+        child: icon != null
+            ? Icon(
+                icon,
+                size: 15,
+                color: isActive
+                    ? cs.onPrimary
+                    : cs.onSurface.withValues(alpha: 0.45),
+              )
+            : Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
+                  color: isActive
+                      ? cs.onPrimary
+                      : cs.onSurface.withValues(alpha: 0.45),
+                ),
+              ),
       ),
     );
   }

@@ -1,25 +1,46 @@
 {
   "@@locale": "en",
-  "appName": "BusCo Rider",
+  "appName": "BusCo",
   "welcomeBack": "Welcome Back",
-  "signInSubtitle": "Sign in to your account to continue",
+  "signInSubtitle": "Sign in to continue",
   "accountLogin": "Account Login",
-  "credentialsSubtitle": "Enter your credentials below",
+  "credentialsSubtitle": "Enter your details below",
   "email": "Email",
   "password": "Password",
   "forgotPassword": "Forgot password?",
   "emailRequired": "Please enter your email",
-  "emailInvalid": "Enter a valid email address",
+  "emailInvalid": "Enter a valid email",
   "passwordRequired": "Please enter your password",
   "passwordTooShort": "Password must be at least 6 characters",
   "signIn": "Sign In",
   "newToApp": "New to BusCo Rider?",
-  "createAccount": "Create an Account",
+  "createAccount": "Create Account",
   "loggedIn": "Logged in successfully",
   "welcomeUser": "Welcome back, {name}!",
-  "@welcomeUser": {
-    "placeholders": {
-      "name": { "type": "String" }
-    }
-  }
+  "fullName": "Full Name",
+  "phoneNumber": "Phone Number",
+  "confirmPassword": "Confirm Password",
+  "nameRequired": "Please enter your name",
+  "nameTooShort": "Name must be at least 3 characters",
+  "phoneRequired": "Please enter your phone number",
+  "phoneInvalid": "Enter a valid phone number",
+  "passwordTooShortLong": "Password must be at least 8 characters",
+  "confirmPasswordRequired": "Please confirm your password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "yourDetails": "Your details",
+  "fillFieldsBelow": "Fill in the fields below",
+  "createAccountButton": "Create Account",
+  "alreadyHaveAccount": "Already have an account?",
+  "signInLink": "Sign In",
+  "joinSubtitle": "Join BusCo and start riding",
+
+
+  "resetPassword": "Reset Password",
+"resetPasswordSubtitle": "We'll send a reset link to your email",
+"forgotYourPassword": "Forgot your password?",
+"resetPasswordCaption": "Enter the email linked to your account and we'll send you a reset link.",
+"resetLinkSent": "Reset link sent! Check your inbox.",
+"sendResetLink": "Send Reset Link",
+"backToSignIn": "Back to Sign In",
+"rememberPassword": "Remember your password?"
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/cubit/main/nav_cubit.dart';
 import 'package:rider_app/features/home_tab.dart';
-import 'package:rider_app/features/profile_tab.dart';
+import 'package:rider_app/features/profile/profile_tab.dart';
 import 'package:rider_app/features/tickets_tab.dart';
 import 'package:rider_app/features/trips_tab.dart';
 import 'package:rider_app/features/main/bottom_nav_bar.dart';

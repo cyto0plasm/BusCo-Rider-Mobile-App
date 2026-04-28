@@ -21,6 +21,7 @@ dependencies:
   flutter_svg: ^2.2.4
   get_it: ^9.2.1
   google_fonts: ^6.2.1
+  image_cropper: ^12.2.1
   image_picker: ^1.2.1
   shared_preferences: ^2.5.5
   supabase_flutter: ^2.12.4

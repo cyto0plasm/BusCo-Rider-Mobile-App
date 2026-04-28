@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:rider_app/cubit/main/loader_cubit.dart';
 
@@ -90,53 +94,76 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   // ─── UPDATE IMAGE (GLOBAL LOADER) ───────────────────────────
 
-  Future<void> updateProfileImage(ImageSource source) async {
-    try {
-      final authUser = authService.currentUser;
+Future<void> updateProfileImage(ImageSource source) async {
+  try {
+    final authUser = authService.currentUser;
 
-      if (authUser == null) {
-        throw Exception("User not logged in");
-      }
-
-      final image = await _picker.pickImage(
-        source: source,
-        imageQuality: 70,
-      );
-
-      if (image == null) return;
-
-      // 🔥 GLOBAL LOADER ON
-      _loader.show();
-
-      emit(state.copyWith(localImagePath: image.path));
-
-      final bytes = await image.readAsBytes();
-
-      final url = await _service.uploadAvatar(
-        authUser.userId,
-        image.path,
-        bytes,
-      );
-
-      await _service.updateUserAvatar(authUser.userId, url);
-
-      emit(state.copyWith(
-        user: state.user.copyWith(avatarUrl: url),
-        localImagePath: null,
-        successMessage: "Profile updated",
-      ));
-    } catch (e) {
-      debugPrint("❌ updateProfileImage error: $e");
-
-      emit(state.copyWith(
-        errorMessage: "Upload failed",
-      ));
-    } finally {
-      // 🔥 ALWAYS HIDE
-      _loader.hide();
+    if (authUser == null) {
+      throw Exception("User not logged in");
     }
-  }
 
+    final picked = await _picker.pickImage(
+      source: source,
+      imageQuality: 90, // keep quality higher BEFORE crop
+    );
+
+    if (picked == null) return;
+
+    //  STEP 1: Crop the image
+    final cropped = await ImageCropper().cropImage(
+      sourcePath: picked.path,
+      compressQuality: 70, // compress AFTER crop
+      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1), // square avatar
+      uiSettings: [
+        AndroidUiSettings(
+          toolbarTitle: 'Crop Image',
+          toolbarColor: Colors.black,
+          toolbarWidgetColor: Colors.white,
+          lockAspectRatio: true,
+        ),
+        IOSUiSettings(
+          title: 'Crop Image',
+        ),
+      ],
+    );
+
+    if (cropped == null) return;
+
+    final file = File(cropped.path);
+
+    //  GLOBAL LOADER ON
+    _loader.show();
+
+    emit(state.copyWith(localImagePath: file.path));
+
+    final bytes = await file.readAsBytes();
+
+    final url = await _service.uploadAvatar(
+      authUser.userId,
+      file.path,
+      bytes,
+    );
+
+    await _service.updateUserAvatar(authUser.userId, url);
+
+PaintingBinding.instance.imageCache.clear();
+
+
+    emit(state.copyWith(
+      user: state.user.copyWith(avatarUrl: url),
+      localImagePath: null,
+      successMessage: "Profile updated",
+    ));
+  } catch (e) {
+    debugPrint("❌ updateProfileImage error: $e");
+
+    emit(state.copyWith(
+      errorMessage: "Upload failed",
+    ));
+  } finally {
+    _loader.hide();
+  }
+}
   // ─── FIELD UPDATES (GLOBAL LOADER) ──────────────────────────
 
   Future<void> updateName(String name) => _saveField(

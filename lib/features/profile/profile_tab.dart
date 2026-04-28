@@ -29,6 +29,7 @@ class _ProfileTabState extends State<ProfileTab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      
       backgroundColor: Theme.of(context).colorScheme.background,
       appBar: AppBar(
         title: Text("Profile", style: AppTextStyles.pageTitle(context)),
@@ -46,6 +47,7 @@ class _ProfileTabState extends State<ProfileTab> {
         ],
       ),
       body: BlocListener<ProfileCubit, ProfileState>(
+        
         listenWhen: (prev, curr) =>
             curr.successMessage != null &&
                 curr.successMessage != prev.successMessage ||
@@ -59,51 +61,60 @@ class _ProfileTabState extends State<ProfileTab> {
           }
         },
         child: BlocBuilder<ProfileCubit, ProfileState>(
+          
           builder: (context, state) {
-            return ListView(
-              controller: widget.scrollController,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: AppDimens.paddingH),
-              children: [
-                const SizedBox(height: 20),
-                _buildAvatar(context, state),
-                const SizedBox(height: 32),
+            return RefreshIndicator(
+              onRefresh: () async {
+                await context.read<ProfileCubit>().loadProfile();
+                await context.read<ProfileCubit>().loadCard();
 
-                // ─── Account Info ──────────────────────────────────────────
-                _buildSectionHeader(context, "Account Information"),
-                _buildActionTile(
-                  context,
-                  icon: Icons.person_outline,
-                  label: "Full Name",
-                  value: state.user.name,
-                  onTap: () =>
-                      _showEditSheet(context, "Name", state.user.name),
-                ),
-                _buildActionTile(
-                  context,
-                  icon: Icons.email_outlined,
-                  label: "Email Address",
-                  value: state.user.email,
-                  onTap: () =>
-                      _showEditSheet(context, "Email", state.user.email),
-                ),
-                _buildActionTile(
-                  context,
-                  icon: Icons.phone_outlined,
-                  label: "Phone Number",
-                  value: state.user.phone,
-                  onTap: () =>
-                      _showEditSheet(context, "Phone", state.user.phone),
-                ),
-
-                const SizedBox(height: 32),
-
-                // ─── Transit Card ──────────────────────────────────────────
-                _buildSectionHeader(context, "Transit Card"),
-                _buildCardSection(context, state),
-
-                const SizedBox(height: 32),
-              ],
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                controller: widget.scrollController,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: AppDimens.paddingH),
+                children: [
+                  const SizedBox(height: 20),
+                  _buildAvatar(context, state),
+                  const SizedBox(height: 32),
+              
+                  // ─── Account Info ──────────────────────────────────────────
+                  _buildSectionHeader(context, "Account Information"),
+                  _buildActionTile(
+                    context,
+                    icon: Icons.person_outline,
+                    label: "Full Name",
+                    value: state.user.name,
+                    onTap: () =>
+                        _showEditSheet(context, "Name", state.user.name),
+                  ),
+                  _buildActionTile(
+                    context,
+                    icon: Icons.email_outlined,
+                    label: "Email Address",
+                    value: state.user.email,
+                    onTap: () =>
+                        _showEditSheet(context, "Email", state.user.email),
+                  ),
+                  _buildActionTile(
+                    context,
+                    icon: Icons.phone_outlined,
+                    label: "Phone Number",
+                    value: state.user.phone,
+                    onTap: () =>
+                        _showEditSheet(context, "Phone", state.user.phone),
+                  ),
+              
+                  const SizedBox(height: 32),
+              
+                  // ─── Transit Card ──────────────────────────────────────────
+                  _buildSectionHeader(context, "Transit Card"),
+                  _buildCardSection(context, state),
+              
+                  const SizedBox(height: 32),
+                ],
+              ),
             );
           },
         ),
@@ -209,20 +220,24 @@ class _ProfileTabState extends State<ProfileTab> {
       "${date.day}/${date.month}/${date.year}";
 
   // ─── UI Components ────────────────────────────────────────────────────────
+Widget _buildAvatar(BuildContext context, ProfileState state) {
+  final path = state.user.avatarUrl;
+  final localPath = state.localImagePath;
 
- Widget _buildAvatar(BuildContext context, ProfileState state) {
   ImageProvider? imageProvider;
 
-final String? path = state.user.avatarUrl;
-
-if (path != null && path.isNotEmpty) {
-  imageProvider = NetworkImage(path);
-}
+  if (localPath != null && localPath.isNotEmpty) {
+    imageProvider = FileImage(File(localPath));
+  } else if (path != null && path.isNotEmpty) {
+    final bustedUrl = '$path?t=${DateTime.now().millisecondsSinceEpoch}';
+    imageProvider = NetworkImage(bustedUrl);
+  }
 
   return Center(
     child: Stack(
       children: [
         CircleAvatar(
+          key: ValueKey(localPath ?? path),
           radius: 60,
           backgroundColor: AppColors.mutedBlue.withValues(alpha: 0.1),
           backgroundImage: imageProvider,
@@ -246,8 +261,7 @@ if (path != null && path.isNotEmpty) {
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
               ),
-              child: const Icon(Icons.camera_alt,
-                  color: Colors.white, size: 20),
+              child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
             ),
           ),
         ),
@@ -255,6 +269,7 @@ if (path != null && path.isNotEmpty) {
     ),
   );
 }
+ 
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12, left: 4),
@@ -366,6 +381,7 @@ void _showEditSheet(
     ),
   );
 }
+
 
 void _showImageSourceSheet(BuildContext context) {
   showModalBottomSheet(

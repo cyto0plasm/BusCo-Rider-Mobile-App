@@ -15,41 +15,62 @@ class MainView extends StatefulWidget {
 }
 
 class _MainViewState extends State<MainView> {
-  final ScrollController _scrollController = ScrollController();
+  DateTime? _lastBackPress;
 
-  late final BottomBarVisibilityController _bottomBarController =
-      BottomBarVisibilityController(controller: _scrollController);
+  Future<bool> _onWillPop() async {
+    final now = DateTime.now();
 
-  @override
-  void dispose() {
-    _bottomBarController.dispose();
-    _scrollController.dispose();
-    super.dispose();
+    if (_lastBackPress == null ||
+        now.difference(_lastBackPress!) > const Duration(seconds: 2)) {
+      _lastBackPress = now;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Press back again to exit"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+
+      return false;
+    }
+
+    return true;
   }
 
   Widget _buildTab(NavTab tab) {
     switch (tab) {
       case NavTab.home:
-        return HomeTab(scrollController: _scrollController);
+        return const HomeTab();
       case NavTab.tickets:
-        return Ticketstab(scrollController: _scrollController);
+        return const Ticketstab();
       case NavTab.trips:
-        return TripsTab(scrollController: _scrollController);
+        return const TripsTab();
       case NavTab.profile:
-        return ProfileTab(scrollController: _scrollController);
+        return const ProfileTab();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: BlocBuilder<NavCubit, NavTab>(
-        builder: (context, tab) => _buildTab(tab),
-      ),
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
 
-      bottomNavigationBar: AppBottomNavBar(
-        visible: _bottomBarController.visible,
+        final shouldExit = await _onWillPop();
+        if (shouldExit) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        extendBody: true,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+
+        body: BlocBuilder<NavCubit, NavTab>(
+          builder: (context, tab) => _buildTab(tab),
+        ),
+
+      bottomNavigationBar: const AppBottomNavBar(),
       ),
     );
   }

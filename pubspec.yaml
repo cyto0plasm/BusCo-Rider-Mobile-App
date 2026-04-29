@@ -20,6 +20,8 @@ dependencies:
   flutter_native_splash: ^2.4.7
   flutter_screenutil: ^5.9.3
   flutter_svg: ^2.2.4
+  geocoding: ^4.0.0
+  geolocator: ^14.0.2
   get_it: ^9.2.1
   google_fonts: ^6.2.1
   image_cropper: ^12.2.1

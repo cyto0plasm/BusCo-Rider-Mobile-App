@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/core/ui_constants.dart';
+import 'package:rider_app/cubit/location/location_cubit.dart';   // ← add
+import 'package:rider_app/cubit/location/location_state.dart';   // ← add
 import 'package:rider_app/features/widgets/shared_widgets.dart';
 
-/// The main home card for Busco.
-/// Primary flow: see nearby stops → pick one → see incoming buses → board & pay.
 class HomeTopCard extends StatelessWidget {
   const HomeTopCard({
     super.key,
-    this.locationText,
+    // locationText REMOVED — cubit owns this now
     this.nearbyStops = const [],
     this.onAiAsk,
     this.onStopTap,
   });
 
-  final String?            locationText;
   final List<BusStop>      nearbyStops;
   final VoidCallback?      onAiAsk;
   final ValueChanged<BusStop>? onStopTap;
@@ -22,14 +22,12 @@ class HomeTopCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ── Top row: greeting + AI
           Row(
             children: [
               Expanded(
@@ -46,7 +44,7 @@ class HomeTopCard extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 3.h),
-                    _LocationPill(locationText: locationText),
+                    const _LocationPill(), // ← no arg
                   ],
                 ),
               ),
@@ -121,36 +119,68 @@ class IncomingBus {
 // ── Location Pill ─────────────────────────────────────────────────────────────
 
 class _LocationPill extends StatelessWidget {
-  const _LocationPill({this.locationText});
-  final String? locationText;
+  const _LocationPill();
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.location_on_rounded, size: 12.r, color: AppColors.mutedBlue),
-        SizedBox(width: 4.w),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 180.w),
-          child: Text(
-            locationText ?? 'Detecting location...',
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w500,
-              color: cs.onSurface.withValues(
-                alpha: locationText == null ? 0.35 : 0.55,
+
+    return BlocBuilder<LocationCubit, LocationState>(
+      builder: (context, state) {
+        final String label;
+        final double opacity;
+
+        if (state.loading) {
+          label   = 'Detecting location…';
+          opacity = 0.35;
+        } else if (state.error != null) {
+          label   = 'Location unavailable';
+          opacity = 0.35;
+        } else {
+          label   = state.address ?? 'Detecting location…';
+          opacity = state.address != null ? 0.55 : 0.35;
+        }
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Swap to a spinner while loading
+            if (state.loading)
+              SizedBox(
+                width: 12.r,
+                height: 12.r,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.5,
+                  color: AppColors.mutedBlue,
+                ),
+              )
+            else
+              Icon(
+                state.error != null
+                    ? Icons.location_off_rounded
+                    : Icons.location_on_rounded,
+                size: 12.r,
+                color: AppColors.mutedBlue,
+              ),
+            SizedBox(width: 4.w),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 180.w),
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                  color: cs.onSurface.withValues(alpha: opacity),
+                ),
               ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
-
 // ── AI Button ─────────────────────────────────────────────────────────────────
 
 class _AiButton extends StatelessWidget {

@@ -6,6 +6,7 @@ import 'package:rider_app/cubit/bus/bus_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_state.dart';
 import 'package:rider_app/cubit/trip/trip_cubit.dart';
+import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/features/homeSections/balance_card.dart';
 import 'home_header.dart';
 import 'top_card.dart';
@@ -29,16 +30,22 @@ class _HomeContentState extends State<HomeContent> {
 
   Future<void> _loadAll() async {
     if (!mounted) return;
+
+    await context.read<LocationCubit>().loadLocation();
+
     final profileCubit = context.read<ProfileCubit>();
     await profileCubit.loadProfile();
 
     if (!mounted) return;
     final passenger = profileCubit.state.user;
+
     await context.read<TripCubit>().loadTodaysTrips(passenger);
 
     if (!mounted) return;
     if (passenger.idBusPreferred != null) {
-      await context.read<BusCubit>().loadPreferredBus(passenger.idBusPreferred!);
+      await context
+          .read<BusCubit>()
+          .loadPreferredBus(passenger.idBusPreferred!);
     }
   }
 

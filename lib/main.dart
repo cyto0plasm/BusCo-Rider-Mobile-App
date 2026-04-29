@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:rider_app/cubit/location/location_cubit.dart';
+import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:rider_app/core/di.dart';
@@ -51,6 +53,7 @@ void main() async {
         BlocProvider(create: (_) => getIt<TextScaleCubit>()),
         BlocProvider(create: (_) => getIt<LoaderCubit>()),
         BlocProvider(create: (_) => getIt<NavCubit>()),
+        BlocProvider(create: (_) => getIt<BottomBarVisibilityCubit>()),
         BlocProvider(create: (_) => getIt<FlashCubit>()),
         BlocProvider(create: (_) => getIt<NotificationCubit>()),
 
@@ -59,6 +62,8 @@ void main() async {
         BlocProvider(create: (_) => getIt<TripCubit>()),
         BlocProvider(create: (_) => getIt<BusCubit>()),
         BlocProvider(create: (_) => getIt<WalletCubit>()),
+
+        BlocProvider(create: (_) => getIt<LocationCubit>()),
       ],
       child: RiderApp(initialLocale: initialLocale),
     ),

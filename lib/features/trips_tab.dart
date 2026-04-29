@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/core/ui_constants.dart';
+import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/trip/trip_cubit.dart';
 import 'package:rider_app/cubit/trip/trip_state.dart';
+import 'package:rider_app/features/main/bottom_nav_bar.dart';
+import 'package:rider_app/features/main/bottom_nav_controller.dart';
 import 'package:rider_app/features/trips/trip_detail_screen.dart';
 import 'package:rider_app/models/trip_history_model.dart';
 
 class TripsTab extends StatefulWidget {
-  final ScrollController scrollController;
-  const TripsTab({super.key, required this.scrollController});
+  const TripsTab({super.key});
 
   @override
   State<TripsTab> createState() => _TripsTabState();
@@ -18,6 +20,12 @@ class TripsTab extends StatefulWidget {
 
 class _TripsTabState extends State<TripsTab> {
   static const _pageSize = 15;
+
+  final ScrollController _controller = ScrollController();
+
+  late final BottomBarVisibilityController _bottomBarController =
+      BottomBarVisibilityController(controller: _controller);
+
   int _offset = 0;
   bool _hasMore = true;
   bool _loadingMore = false;
@@ -26,56 +34,79 @@ class _TripsTabState extends State<TripsTab> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _initialLoad());
-    widget.scrollController.addListener(_onScroll);
+    _controller.addListener(() {
+  final cubit = context.read<BottomBarVisibilityCubit>();
+  final direction = _controller.position.userScrollDirection.name;
+  if (direction == "reverse") {
+    cubit.hide();
+  } else if (direction == "forward") {
+    cubit.show();
+  }
+});
+    _controller.addListener(_onScroll);
   }
 
   @override
   void dispose() {
-    widget.scrollController.removeListener(_onScroll);
+    _controller.removeListener(_onScroll);
+    _bottomBarController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   Future<void> _initialLoad() async {
     if (!mounted) return;
+
     _offset = 0;
     _hasMore = true;
+
     final passenger = context.read<ProfileCubit>().state.user;
+
     await context.read<TripCubit>().loadAllTrips(
-          passenger,
-          limit: _pageSize,
-          offset: 0,
-        );
-    if (mounted) {
-      setState(() {
-        _offset = _pageSize;
-        _hasMore =
-            context.read<TripCubit>().state.tripHistory.length == _pageSize;
-      });
-    }
+      passenger,
+      limit: _pageSize,
+      offset: 0,
+    );
+
+    if (!mounted) return;
+
+    final count = context.read<TripCubit>().state.tripHistory.length;
+
+    setState(() {
+      _offset = _pageSize;
+      _hasMore = count == _pageSize;
+    });
   }
 
   Future<void> _loadMore() async {
     if (_loadingMore || !_hasMore) return;
+
     setState(() => _loadingMore = true);
+
     final passenger = context.read<ProfileCubit>().state.user;
+
     await context.read<TripCubit>().loadMoreTrips(
-          passenger,
-          limit: _pageSize,
-          offset: _offset,
-        );
-    if (mounted) {
-      final count = context.read<TripCubit>().state.tripHistory.length;
-      setState(() {
-        _hasMore = count - _offset == _pageSize;
-        _offset = count;
-        _loadingMore = false;
-      });
-    }
+      passenger,
+      limit: _pageSize,
+      offset: _offset,
+    );
+
+    if (!mounted) return;
+
+    final count = context.read<TripCubit>().state.tripHistory.length;
+
+    setState(() {
+      _hasMore = count - _offset == _pageSize;
+      _offset = count;
+      _loadingMore = false;
+    });
   }
 
   void _onScroll() {
-    if (!widget.scrollController.hasClients) return;
-    final pos = widget.scrollController.position;
+    if (!_controller.hasClients) return;
+
+    final pos = _controller.position;
+
     if (pos.pixels >= pos.maxScrollExtent - 200) {
       _loadMore();
     }
@@ -83,96 +114,76 @@ class _TripsTabState extends State<TripsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+  return Scaffold(
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    appBar: AppBar(
+      title: Text('Trip History', style: AppTextStyles.pageTitle(context)),
+      centerTitle: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      elevation: 0,
+    ),
+    body: SafeArea(
+      child: RefreshIndicator(
+        onRefresh: _initialLoad,
+        child: BlocBuilder<TripCubit, TripState>(
+          builder: (context, state) {
+            if (state.isLoading && state.tripHistory.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _initialLoad,
-          child: BlocBuilder<TripCubit, TripState>(
-            builder: (context, state) {
-              if (state.isLoading && state.tripHistory.isEmpty) {
-                return const Center(child: CircularProgressIndicator());
-              }
+            if (state.tripHistory.isEmpty) {
+              return _EmptyTrips();
+            }
 
-              if (state.tripHistory.isEmpty) {
-                return _EmptyTrips();
-              }
+            return CustomScrollView(
+              controller: _controller,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) {
+                      final items = _buildItems(state.tripHistory);
+                      final item = items[i];
 
-              return CustomScrollView(
-                controller: widget.scrollController,
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  // ── Header ──
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 8.h),
-                      child: Text(
-                        'Trip History',
-                        style: textTheme.titleLarge!.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: colors.onSurface,
-                        ),
-                      ),
-                    ),
+                      if (item is String) {
+                        return _DateHeader(label: item);
+                      }
+
+                      final trip = item as TripHistoryModel;
+                      final isLast =
+                          i == items.length - 1 || items[i + 1] is String;
+
+                      return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: _TripTile(trip: trip, isLast: isLast),
+                      );
+                    },
+                    childCount: _buildItems(state.tripHistory).length,
                   ),
+                ),
 
-                  // ── Grouped list ──
-                  SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, i) {
-                          // inject date headers
-                          final trips = state.tripHistory;
-                          final items = _buildItems(trips);
-                          final item = items[i];
-
-                          if (item is String) {
-                            return _DateHeader(label: item);
-                          }
-
-                          final trip = item as TripHistoryModel;
-                          final isLast = i == items.length - 1 ||
-                              items[i + 1] is String;
-
-                          return _TripTile(trip: trip, isLast: isLast);
-                        },
-                        childCount: _buildItems(state.tripHistory).length,
-                      ),
-                    ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(20.h),
+                    child: _loadingMore
+                        ? const Center(child: CircularProgressIndicator())
+                        : !_hasMore
+                            ? const Center(child: Text("All trips loaded"))
+                            : const SizedBox.shrink(),
                   ),
+                ),
 
-                  // ── Load more indicator ──
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(20.h),
-                      child: _loadingMore
-                          ? const Center(child: CircularProgressIndicator())
-                          : !_hasMore
-                              ? Center(
-                                  child: Text(
-                                    'All trips loaded',
-                                    style: textTheme.bodySmall!.copyWith(
-                                      color: colors.onSurface
-                                          .withValues(alpha: 0.35),
-                                    ),
-                                  ),
-                                )
-                              : const SizedBox.shrink(),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+                SliverToBoxAdapter(
+                  child: SizedBox(height: 100.h),
+                ),
+              ],
+            );
+          },
         ),
       ),
-    );
-  }
-
+    ),
+  );
+}
   /// Inserts date header strings between trips from different days
   List<dynamic> _buildItems(List<TripHistoryModel> trips) {
     final items = <dynamic>[];

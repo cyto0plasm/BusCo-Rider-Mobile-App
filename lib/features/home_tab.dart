@@ -1,49 +1,67 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
+import 'package:rider_app/cubit/location/location_cubit.dart';
+import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/features/homeSections/home_content.dart';
+import 'package:rider_app/features/main/bottom_nav_bar.dart';
+import 'package:rider_app/features/main/bottom_nav_controller.dart';
 
 class HomeTab extends StatefulWidget {
-  final ScrollController scrollController;
-  const HomeTab({super.key, required this.scrollController});
+  const HomeTab({super.key});
 
   @override
   State<HomeTab> createState() => _HomeTabState();
 }
 
 class _HomeTabState extends State<HomeTab> {
-  @override
+  final ScrollController _controller = ScrollController();
+
+ @override
   void initState() {
     super.initState();
-    // trigger profile load so home has fresh wallet + user data
+    Future.microtask(() {
+    context.read<LocationCubit>().loadLocation();
+  });
+
+   _controller.addListener(() {
+  final cubit = context.read<BottomBarVisibilityCubit>();
+  final direction = _controller.position.userScrollDirection.name;
+
+  if (direction == "reverse") {
+    cubit.hide();   // scrolling down → hide bar
+  } else if (direction == "forward") {
+    cubit.show();   // scrolling up → show bar
+  }
+});
+
     context.read<ProfileCubit>().loadProfile();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: colors.background,
+      backgroundColor:  Theme.of(context).scaffoldBackgroundColor,
+
       body: SafeArea(
         child: BlocBuilder<AuthCubit, AuthState>(
           builder: (context, state) {
             if (state is AuthRestoring || state is AuthLoading) {
-              return const Center(
-                child: SizedBox(
-                  width: 120,
-                  child: LinearProgressIndicator(
-                    minHeight: 4,
-                    backgroundColor: Colors.black12,
-                  ),
-                ),
-              );
+              return const Center(child: CircularProgressIndicator());
             }
 
             if (state is! AuthSuccess) return const SizedBox.shrink();
 
-            //  no user param — HomeContent reads from ProfileCubit
-            return HomeContent(scrollController: widget.scrollController);
+            return HomeContent(scrollController: _controller);
           },
         ),
       ),

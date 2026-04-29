@@ -1,11 +1,15 @@
 import 'package:get_it/get_it.dart';
 import 'package:rider_app/cubit/bus/bus_cubit.dart';
+import 'package:rider_app/cubit/location/location_cubit.dart';
+import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/main/text_scale_cubit.dart';
 import 'package:rider_app/repositories/bus_repo.dart';
+import 'package:rider_app/repositories/location_repository.dart';
 import 'package:rider_app/repositories/profile_repo.dart';
 import 'package:rider_app/repositories/trip_repo.dart';
 import 'package:rider_app/repositories/wallet_repo.dart';
 import 'package:rider_app/services/bus_service.dart';
+import 'package:rider_app/services/location_service.dart';
 import 'package:rider_app/services/trip_service.dart.dart';
 import 'package:rider_app/services/wallet_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -63,7 +67,15 @@ void setupDI() {
   getIt.registerLazySingleton<WalletRepository>(
     () => WalletRepository(getIt<WalletService>()),
   );
+getIt.registerLazySingleton(() => LocationService());
 
+getIt.registerLazySingleton(
+  () => LocationRepository(getIt<LocationService>()),
+);
+
+getIt.registerFactory(
+  () => LocationCubit(getIt<LocationRepository>()),
+);
   // ─── Cubits ─────────────────────────────────────
   getIt.registerLazySingleton(() => LoaderCubit());
   getIt.registerLazySingleton(() => AuthCubit(getIt<AuthRepository>()));
@@ -72,6 +84,7 @@ void setupDI() {
   getIt.registerLazySingleton(() => LocaleCubit());
   getIt.registerLazySingleton(() => TextScaleCubit());
   getIt.registerLazySingleton(() => NavCubit());
+  getIt.registerLazySingleton(() => BottomBarVisibilityCubit());
   getIt.registerLazySingleton(() => NotificationCubit());
 
   getIt.registerLazySingleton(

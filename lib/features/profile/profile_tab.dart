@@ -60,70 +60,105 @@ class _ProfileTabState extends State<ProfileTab> {
             context.read<FlashCubit>().error(state.errorMessage!);
           }
         },
-        child: BlocBuilder<ProfileCubit, ProfileState>(
-          
-          builder: (context, state) {
-            return RefreshIndicator(
-              onRefresh: () async {
-                await context.read<ProfileCubit>().loadProfile();
-                await context.read<ProfileCubit>().loadCard();
+       child: BlocBuilder<ProfileCubit, ProfileState>(
+  builder: (context, state) {
 
-              },
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                controller: widget.scrollController,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppDimens.paddingH),
-                children: [
-                  const SizedBox(height: 20),
-                  _buildAvatar(context, state),
-                  const SizedBox(height: 32),
-              
-                  // ─── Account Info ──────────────────────────────────────────
-                  _buildSectionHeader(context, "Account Information"),
-                  _buildActionTile(
-                    context,
-                    icon: Icons.person_outline,
-                    label: "Full Name",
-                    value: state.user.name,
-                    onTap: () =>
-                        _showEditSheet(context, "Name", state.user.name),
-                  ),
-                  _buildActionTile(
-                    context,
-                    icon: Icons.email_outlined,
-                    label: "Email Address",
-                    value: state.user.email,
-                    onTap: () =>
-                        _showEditSheet(context, "Email", state.user.email),
-                  ),
-                  _buildActionTile(
-                    context,
-                    icon: Icons.phone_outlined,
-                    label: "Phone Number",
-                    value: state.user.phone,
-                    onTap: () =>
-                        _showEditSheet(context, "Phone", state.user.phone),
-                  ),
-              
-                  const SizedBox(height: 32),
-              
-                  // ─── Transit Card ──────────────────────────────────────────
-                  _buildSectionHeader(context, "Transit Card"),
-                  _buildCardSection(context, state),
-              
-                  const SizedBox(height: 32),
-                ],
-              ),
-            );
-          },
-        ),
+    // ✅ full screen loader while profile fetches
+    if (state.isProfileLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        await context.read<ProfileCubit>().loadProfile();
+        await context.read<ProfileCubit>().loadCard();
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        controller: widget.scrollController,
+        padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingH),
+        children: [
+          const SizedBox(height: 20),
+          _buildAvatar(context, state),
+          const SizedBox(height: 32),
+
+          _buildSectionHeader(context, "Account Information"),
+          _buildActionTile(
+            context,
+            icon: Icons.person_outline,
+            label: "Full Name",
+            value: state.user.name,
+            onTap: () => _showEditSheet(context, "Name", state.user.name),
+          ),
+          _buildActionTile(
+            context,
+            icon: Icons.email_outlined,
+            label: "Email Address",
+            value: state.user.email,
+            onTap: () => _showEditSheet(context, "Email", state.user.email),
+          ),
+          _buildActionTile(
+            context,
+            icon: Icons.phone_outlined,
+            label: "Phone Number",
+            value: state.user.phone,
+            onTap: () => _showEditSheet(context, "Phone", state.user.phone),
+          ),
+
+          const SizedBox(height: 32),
+
+          _buildSectionHeader(context, "Transit Card"),
+          _buildCardSection(context, state),
+
+          // wallet section — you have the data, show it
+          if (state.user.hasWallet) ...[
+            const SizedBox(height: 32),
+            _buildSectionHeader(context, "Wallet"),
+            _buildWalletTile(context, state),
+          ],
+
+          const SizedBox(height: 32),
+        ],
+      ),
+    );
+  },
+),
       ),
     );
   }
 
   // ─── Card Section ─────────────────────────────────────────────────────────
-
+Widget _buildWalletTile(BuildContext context, ProfileState state) {
+  return Container(
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: AppColors.mutedBlue.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(AppDimens.radiusInput),
+      border: Border.all(
+        color: AppColors.mutedBlue.withValues(alpha: 0.15),
+      ),
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.account_balance_wallet_outlined,
+            color: AppColors.mutedBlue),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("Balance", style: AppTextStyles.label(context)),
+            const SizedBox(height: 2),
+            Text(
+              state.user.formattedBalance,
+              style: AppTextStyles.heading(context)
+                  .copyWith(color: AppColors.mutedBlue),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
   Widget _buildCardSection(BuildContext context, ProfileState state) {
     if (state.isCardLoading) {
       return const Padding(

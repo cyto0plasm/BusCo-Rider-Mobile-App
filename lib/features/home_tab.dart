@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rider_app/core/app_constants.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
+import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/features/homeSections/home_content.dart';
-import 'package:rider_app/core/ui_constants.dart';
 
-class HomeTab extends StatelessWidget {
+class HomeTab extends StatefulWidget {
   final ScrollController scrollController;
-
   const HomeTab({super.key, required this.scrollController});
 
   @override
+  State<HomeTab> createState() => _HomeTabState();
+}
+
+class _HomeTabState extends State<HomeTab> {
+  @override
+  void initState() {
+    super.initState();
+    // trigger profile load so home has fresh wallet + user data
+    context.read<ProfileCubit>().loadProfile();
+  }
+
+  @override
   Widget build(BuildContext context) {
-     final colors = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -32,15 +42,8 @@ class HomeTab extends StatelessWidget {
 
             if (state is! AuthSuccess) return const SizedBox.shrink();
 
-            return SingleChildScrollView(
-              controller: scrollController,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: MediaQuery.of(context).size.height,
-                ),
-                child: HomeContent(user: state.user),
-              ),
-            );
+            //  no user param — HomeContent reads from ProfileCubit
+            return HomeContent(scrollController: widget.scrollController);
           },
         ),
       ),

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/core/di.dart';
 import 'package:rider_app/cubit/main/loader_cubit.dart';
-import 'package:rider_app/models/user_model.dart';
+import 'package:rider_app/models/passenger_model.dart';
 import 'package:rider_app/repositories/auth_repo.dart';
 import 'package:rider_app/services/auth_service.dart';
 
@@ -18,7 +18,7 @@ class AuthCubit extends Cubit<AuthState> {
   // ─── Convenience getter ───────────────────────────────────────────────────
 
   /// Returns the logged-in user if state is [AuthSuccess], else null.
-  UserModel? get currentUser {
+  PassengerModel? get currentUser {
     final s = state;
     return s is AuthSuccess ? s.user : null;
   }

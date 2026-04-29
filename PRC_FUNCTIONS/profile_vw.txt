@@ -1,0 +1,73 @@
+-- CREATE VIEW vw_passenger AS
+-- SELECT
+--   p.id            AS profile_id,
+--   p.name,
+--   COALESCE(u.email, p.email) AS email,
+--   p.phone,
+--   p.avatar_url,
+--   p.token_mobile,
+--   p.created_at,
+--   u.user_id,
+--   u.count_trips_daily,
+--   u.id_bus_preferred,
+--   w.wallet_id,
+--   w.balance,
+--   w.currency,
+--   w.last_updated  AS wallet_updated_at
+-- FROM profiles p
+-- LEFT JOIN users   u ON u.profile_id = p.id
+-- LEFT JOIN wallets w ON w.user_id    = u.user_id;
+
+
+
+
+
+CREATE OR REPLACE FUNCTION handle_new_passenger()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
+DECLARE
+  new_user_id int;
+  _email text;
+BEGIN
+  BEGIN
+
+    -- ✅ get email from auth.users (NOT NEW.email)
+    SELECT email INTO _email
+    FROM auth.users
+    WHERE id = NEW.id;
+
+    -- check if user exists
+    SELECT user_id INTO new_user_id
+    FROM users
+    WHERE email = _email
+       OR (NEW.phone IS NOT NULL AND phone = NEW.phone)
+    LIMIT 1;
+
+    IF new_user_id IS NULL THEN
+      INSERT INTO users (name, email, phone, password_hash, count_trips_daily)
+      VALUES (
+        COALESCE(NEW.name, ''),
+        COALESCE(_email, ''),  -- ✅ FIX
+        COALESCE(NEW.phone, ''),
+        'supabase_auth',
+        0
+      )
+      RETURNING user_id INTO new_user_id;
+    END IF;
+
+    INSERT INTO wallets (user_id, balance, currency)
+    VALUES (new_user_id, 0.00, 'EGP')
+    ON CONFLICT (user_id) DO NOTHING;
+
+    UPDATE users
+    SET profile_id = NEW.id
+    WHERE user_id = new_user_id
+      AND profile_id IS NULL;
+
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'handle_new_passenger failed: %', SQLERRM;
+  END;
+
+  RETURN NEW;
+END;
+$$;
+

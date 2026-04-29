@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:rider_app/core/di.dart';
 import 'package:rider_app/core/localization/locale_cubit.dart';
 import 'package:rider_app/core/localization/locale_service.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
+import 'package:rider_app/cubit/bus/bus_cubit.dart';
 import 'package:rider_app/cubit/feedback/flash_cubit.dart';
 import 'package:rider_app/cubit/main/loader_cubit.dart';
 import 'package:rider_app/cubit/main/nav_cubit.dart';
@@ -12,15 +16,15 @@ import 'package:rider_app/cubit/main/text_scale_cubit.dart';
 import 'package:rider_app/cubit/main/theme_cubit.dart';
 import 'package:rider_app/cubit/notification/cubit/notification_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
-import 'package:rider_app/cubit/trip/cubit/trip_cubit.dart';
+import 'package:rider_app/cubit/trip/trip_cubit.dart';
 import 'package:rider_app/cubit/wallet/wallet_cubit.dart';
 import 'package:rider_app/rider-app.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
+
+  await dotenv.load(fileName: '.env');
+
   await Supabase.initialize(
     url: dotenv.env['SUPABASE_URL'] ?? '',
     anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
@@ -40,23 +44,25 @@ void main() async {
   runApp(
     MultiBlocProvider(
       providers: [
+        // ── Core ──────────────────────────────
         BlocProvider(create: (_) => getIt<AuthCubit>()),
         BlocProvider(create: (_) => getIt<ThemeCubit>()),
-        BlocProvider(create: (_) => getIt<FlashCubit>()),
         BlocProvider(create: (_) => getIt<LocaleCubit>()),
-            BlocProvider(create: (_) => getIt<TextScaleCubit>()),
-
-        BlocProvider(  create: (_) => getIt<LoaderCubit>(),),
+        BlocProvider(create: (_) => getIt<TextScaleCubit>()),
+        BlocProvider(create: (_) => getIt<LoaderCubit>()),
         BlocProvider(create: (_) => getIt<NavCubit>()),
+        BlocProvider(create: (_) => getIt<FlashCubit>()),
+        BlocProvider(create: (_) => getIt<NotificationCubit>()),
+
+        // ── Features ──────────────────────────
         BlocProvider(create: (_) => getIt<ProfileCubit>()),
         BlocProvider(create: (_) => getIt<TripCubit>()),
+        BlocProvider(create: (_) => getIt<BusCubit>()),
         BlocProvider(create: (_) => getIt<WalletCubit>()),
-        BlocProvider(create: (_) => getIt<NotificationCubit>()),
       ],
       child: RiderApp(initialLocale: initialLocale),
     ),
   );
 
-  // ← moved here, runs after first frame paints
   await getIt<AuthCubit>().restoreSession();
 }

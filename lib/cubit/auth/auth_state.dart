@@ -9,7 +9,7 @@ class AuthLoading extends AuthState {}
 /// Login or register succeeded. Always carries a typed [User].
 class AuthSuccess extends AuthState {
   AuthSuccess({required this.user});
-  final UserModel user;
+  final PassengerModel user;
 }
 
 /// An error occurred — show in [AppErrorBanner].

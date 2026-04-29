@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/core/app_constants.dart';
-import 'package:rider_app/cubit/auth/auth_cubit.dart';
 import 'package:rider_app/cubit/main/nav_cubit.dart';
 import 'package:rider_app/cubit/notification/cubit/notification_cubit.dart';
-import 'package:rider_app/models/user_model.dart';
+import 'package:rider_app/models/passenger_model.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, required this.user});
 
-  final UserModel user;
+  final PassengerModel user;
+
+  String _greeting() {
+  final hour = DateTime.now().hour;
+  if (hour < 12) return 'Good morning,';
+  if (hour < 17) return 'Good afternoon,';
+  return 'Good evening,';
+}
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +31,7 @@ class HomeHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Good morning,',
+              _greeting(),
               style: textTheme.bodySmall!.copyWith(
                 color: colors.onSurface.withValues(alpha: 0.6),
                 fontSize: 13.sp,

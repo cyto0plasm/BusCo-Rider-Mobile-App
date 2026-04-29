@@ -57,3 +57,17 @@ with check (
   bucket_id = 'avatars'
   and auth.uid()::text = (storage.foldername(name))[1]
 );
+
+
+
+
+-- ② Missing fields on profiles
+ALTER TABLE profiles
+  ADD COLUMN email text,
+  ADD COLUMN token_mobile text;
+
+-- ③ Sync email from auth.users into profiles (run once for existing users)
+UPDATE profiles p
+SET email = u.email
+FROM auth.users u
+WHERE p.id = u.id;

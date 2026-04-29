@@ -1,6 +1,6 @@
 import 'package:rider_app/core/helpers/user_storage.dart';
 import 'package:rider_app/services/auth_service.dart';
-import 'package:rider_app/models/user_model.dart';
+import 'package:rider_app/models/passenger_model.dart';
 
 class AuthRepository {
   AuthRepository(this._service);
@@ -9,13 +9,13 @@ class AuthRepository {
 
   // ─── Current User ─────────────────────────────────────────────────────────
 
-  UserModel? get currentUser => _service.currentUser;
+  PassengerModel? get currentUser => _service.currentUser;
   Future<void> restoreSession() => _service.restoreSession();
 
 
   // ─── Login ────────────────────────────────────────────────────────────────
 
-Future<UserModel> login({
+Future<PassengerModel> login({
   required String email,
   required String password,
 }) async {
@@ -25,7 +25,7 @@ Future<UserModel> login({
 }
 
   // ─── Register ─────────────────────────────────────────────────────────────
-Future<UserModel?> register({
+Future<PassengerModel?> register({
   required String name,
   required String email,
   required String phone,

@@ -1,10 +1,23 @@
-part of 'wallet_cubit.dart';
+class WalletState {
+  final bool isLoading;
+  final String? errorMessage;
+  final String? successMessage;
 
-sealed class WalletState extends Equatable {
-  const WalletState();
+  const WalletState({
+    this.isLoading = false,
+    this.errorMessage,
+    this.successMessage,
+  });
 
-  @override
-  List<Object> get props => [];
+  WalletState copyWith({
+    bool? isLoading,
+    String? errorMessage,
+    String? successMessage,
+    bool clearError = false,
+    bool clearSuccess = false,
+  }) => WalletState(
+    isLoading:      isLoading      ?? this.isLoading,
+    errorMessage:   clearError  ? null : (errorMessage  ?? this.errorMessage),
+    successMessage: clearSuccess ? null : (successMessage ?? this.successMessage),
+  );
 }
-
-final class WalletInitial extends WalletState {}

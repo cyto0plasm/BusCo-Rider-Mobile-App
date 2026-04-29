@@ -1,0 +1,46 @@
+How it works end to end:
+
+Passenger boards the bus and taps their NFC card on the reader
+The bus reader talks to your backend → inserts a row in trips_history with user_id, card_id, fare_charged, boarded_at
+When the passenger alights and taps again → alighted_at and distance_km get filled in
+The app calls getTripHistory(legacyUserId) → Supabase RLS checks user_id = auth.uid() mapping → returns only their rows
+loadTodaysTrips() filters those rows to today's date → TodaysTrips widget renders them
+
+-- INSERT INTO trips_history (user_id, trip_id, card_id, fare_charged, boarded_at)
+-- VALUES (32, 2, 2, 5.00, now());
+
+-- SELECT * FROM trips_history WHERE user_id = 32;
+
+-- SELECT * FROM trips_history 
+-- WHERE user_id = 32 
+-- ORDER BY boarded_at DESC 
+-- LIMIT 10;
+
+-- SELECT * FROM pg_policies WHERE tablename = 'trips_history';
+
+CREATE POLICY "th_passenger_read"
+ON trips_history
+FOR SELECT
+USING (
+  user_id = (
+    SELECT user_id FROM users WHERE profile_id = auth.uid()
+  )
+);
+
+CREATE OR REPLACE VIEW vw_trip_history
+WITH (security_invoker = true)
+AS
+SELECT
+  th.history_id,
+  th.user_id,
+  th.trip_id,
+  th.card_id,
+  th.fare_charged,
+  th.distance_km,
+  th.boarded_at,
+  th.alighted_at,
+  b.number_bus,
+  b.number_line
+FROM trips_history th
+JOIN trips t ON t.trip_id = th.trip_id
+JOIN buses b ON b.bus_id = t.bus_id;

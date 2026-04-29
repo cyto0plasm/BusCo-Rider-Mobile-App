@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rider_app/core/helpers/user_storage.dart';
-import 'package:rider_app/models/user_model.dart';
+import 'package:rider_app/models/passenger_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthServiceException implements Exception {
@@ -11,19 +11,19 @@ class AuthServiceException implements Exception {
 class AuthService {
   final _db = Supabase.instance.client;
 
-  UserModel? _cachedUser;
-  UserModel? get currentUser => _cachedUser;
+  PassengerModel? _cachedUser;
+  PassengerModel? get currentUser => _cachedUser;
 
   // ─── Restore session from disk ────────────────────────────────────────────
   Future<void> restoreSession() async {
-    final user = await UserStorage.get();
-    if (user == null) return;
-    _cachedUser = user;
-    _db.headers['x-passenger-id'] = user.userId;
+    final passenger = await UserStorage.get();
+    if (passenger == null) return;
+    _cachedUser = passenger;
+    _db.headers['x-passenger-id'] = passenger.legacyUserId.toString();
   }
 
   // ─── Login ────────────────────────────────────────────────────────────────
-  Future<UserModel> login({
+  Future<PassengerModel> login({
     required String email,
     required String password,
   }) async {
@@ -43,7 +43,7 @@ class AuthService {
   }
 
   // ─── Register ─────────────────────────────────────────────────────────────
-Future<UserModel> register({
+Future<PassengerModel> register({
   required String name,
   required String email,
   required String phone,
@@ -103,33 +103,33 @@ Future<void> updatePassword({required String newPassword}) async {
 
   // ─── Private ──────────────────────────────────────────────────────────────
 
-  /// Fetches the profile row, merges auth email, builds UserModel, persists.
-  Future<UserModel> _buildAndPersist(User? authUser) async {
+  /// Fetches the profile row, merges auth email, builds PassengerModel, persists.
+  Future<PassengerModel> _buildAndPersist(User? authUser) async {
     if (authUser == null) throw const AuthServiceException('Auth user is null');
 
 
-    final profile = await _db
-        .from('profiles')
-        .select()
-        .eq('id', authUser.id)
-        .maybeSingle();
+    final data = await _db
+      .from('vw_passenger')
+      .select()
+      .eq('profile_id', authUser.id)
+      .maybeSingle();
 
-    if (profile == null) {
-      throw const AuthServiceException('Profile not found. Check trigger/RLS.');
-    }
-
-    final user = UserModel.fromJson({
-      ...profile,
-      'email': authUser.email,
-    });
-
-    await _persistUser(user);
-    return user;
+  if (data == null) {
+    throw const AuthServiceException('Profile not found. Check trigger/RLS.');
   }
 
-  Future<void> _persistUser(UserModel user) async {
+   final user = PassengerModel.fromJson({
+    ...data,
+    'email': authUser.email, // auth email always wins
+  });
+
+  await _persistUser(user);
+  return user;
+  }
+
+  Future<void> _persistUser(PassengerModel user) async {
     await UserStorage.save(user);
-    _db.headers['x-passenger-id'] = user.userId;
+    _db.headers['x-passenger-id'] = user.legacyUserId.toString();
     _cachedUser = user;
   }
 

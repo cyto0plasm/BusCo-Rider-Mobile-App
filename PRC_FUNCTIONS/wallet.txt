@@ -1,0 +1,30 @@
+create or replace function top_up_wallet(
+  p_profile_id uuid,
+  p_amount numeric
+)
+returns void
+language plpgsql
+security definer
+as $$
+declare
+  v_user_id int;
+begin
+  select user_id
+  into v_user_id
+  from users
+  where profile_id = p_profile_id;
+
+  if v_user_id is null then
+    raise exception 'No users row linked to profile_id %', p_profile_id;
+  end if;
+
+  update wallets
+  set balance = balance + p_amount,
+      last_updated = now()
+  where user_id = v_user_id;
+
+  if not found then
+    raise exception 'No wallet found for user_id %', v_user_id;
+  end if;
+end;
+$$;

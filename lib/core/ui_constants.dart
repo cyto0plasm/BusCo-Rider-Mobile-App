@@ -43,6 +43,7 @@ class AppColors {
           ? const Color(0x1AFFFFFF)
           : const Color(0x1A2A3540);
 }
+
 class AppTextStyles {
   AppTextStyles._();
 

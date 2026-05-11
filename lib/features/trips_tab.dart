@@ -9,7 +9,9 @@ import 'package:rider_app/cubit/trip/trip_state.dart';
 import 'package:rider_app/features/main/bottom_nav_bar.dart';
 import 'package:rider_app/features/main/bottom_nav_controller.dart';
 import 'package:rider_app/features/trips/trip_detail_screen.dart';
+import 'package:rider_app/l10n/app_localizations.dart';
 import 'package:rider_app/models/trip_history_model.dart';
+import 'package:intl/intl.dart';
 
 class TripsTab extends StatefulWidget {
   const TripsTab({super.key});
@@ -19,14 +21,11 @@ class TripsTab extends StatefulWidget {
 }
 
 class _TripsTabState extends State<TripsTab> {
-  static const _pageSize = 15;
-
   final ScrollController _controller = ScrollController();
 
   late final BottomBarVisibilityController _bottomBarController =
       BottomBarVisibilityController(controller: _controller);
 
-  int _offset = 0;
   bool _hasMore = true;
   bool _loadingMore = false;
 
@@ -34,47 +33,35 @@ class _TripsTabState extends State<TripsTab> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _initialLoad());
-    _controller.addListener(() {
-  final cubit = context.read<BottomBarVisibilityCubit>();
-  final direction = _controller.position.userScrollDirection.name;
-  if (direction == "reverse") {
-    cubit.hide();
-  } else if (direction == "forward") {
-    cubit.show();
-  }
-});
+    _controller.addListener(_onScrollDirection);
     _controller.addListener(_onScroll);
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_onScrollDirection);
     _controller.removeListener(_onScroll);
     _bottomBarController.dispose();
     _controller.dispose();
     super.dispose();
   }
 
+  void _onScrollDirection() {
+    final cubit = context.read<BottomBarVisibilityCubit>();
+    final direction = _controller.position.userScrollDirection.name;
+    if (direction == 'reverse') {
+      cubit.hide();
+    } else if (direction == 'forward') {
+      cubit.show();
+    }
+  }
+
   Future<void> _initialLoad() async {
-    if (!mounted) return;
-
-    _offset = 0;
-    _hasMore = true;
-
     final passenger = context.read<ProfileCubit>().state.user;
-
-    await context.read<TripCubit>().loadAllTrips(
-      passenger,
-      limit: _pageSize,
-      offset: 0,
-    );
-
+    await context.read<TripCubit>().loadAllTrips(passenger);
     if (!mounted) return;
-
-    final count = context.read<TripCubit>().state.tripHistory.length;
-
     setState(() {
-      _offset = _pageSize;
-      _hasMore = count == _pageSize;
+      _hasMore = context.read<TripCubit>().state.hasMore;
     });
   }
 
@@ -84,29 +71,19 @@ class _TripsTabState extends State<TripsTab> {
     setState(() => _loadingMore = true);
 
     final passenger = context.read<ProfileCubit>().state.user;
-
-    await context.read<TripCubit>().loadMoreTrips(
-      passenger,
-      limit: _pageSize,
-      offset: _offset,
-    );
+    await context.read<TripCubit>().loadMoreTrips(passenger);
 
     if (!mounted) return;
 
-    final count = context.read<TripCubit>().state.tripHistory.length;
-
     setState(() {
-      _hasMore = count - _offset == _pageSize;
-      _offset = count;
       _loadingMore = false;
+      _hasMore = context.read<TripCubit>().state.hasMore;
     });
   }
 
   void _onScroll() {
     if (!_controller.hasClients) return;
-
     final pos = _controller.position;
-
     if (pos.pixels >= pos.maxScrollExtent - 200) {
       _loadMore();
     }
@@ -114,82 +91,108 @@ class _TripsTabState extends State<TripsTab> {
 
   @override
   Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    appBar: AppBar(
-      title: Text('Trip History', style: AppTextStyles.pageTitle(context)),
-      centerTitle: true,
+    final l10n = AppLocalizations.of(context)!;
+
+    return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      elevation: 0,
-    ),
-    body: SafeArea(
-      child: RefreshIndicator(
-        onRefresh: _initialLoad,
-        child: BlocBuilder<TripCubit, TripState>(
-          builder: (context, state) {
-            if (state.isLoading && state.tripHistory.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
-            }
+      appBar: AppBar(
+        title: Text(l10n.tripHistoryTitle,
+            style: AppTextStyles.pageTitle(context)),
+        centerTitle: true,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+      ),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _initialLoad,
+          child: BlocBuilder<TripCubit, TripState>(
+            builder: (context, state) {
+              // ── Skeleton loading ──────────────────────────────────────────
+              if (state.isLoading && state.tripHistory.isEmpty) {
+                return _SkeletonList();
+              }
 
-            if (state.tripHistory.isEmpty) {
-              return _EmptyTrips();
-            }
+              // ── Empty state ───────────────────────────────────────────────
+              if (state.tripHistory.isEmpty) {
+                return _EmptyTrips();
+              }
 
-            return CustomScrollView(
-              controller: _controller,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) {
-                      final items = _buildItems(state.tripHistory);
-                      final item = items[i];
+              final items = _buildItems(state.tripHistory);
 
-                      if (item is String) {
-                        return _DateHeader(label: item);
-                      }
-
-                      final trip = item as TripHistoryModel;
-                      final isLast =
-                          i == items.length - 1 || items[i + 1] is String;
-
-                      return Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        child: _TripTile(trip: trip, isLast: isLast),
-                      );
-                    },
-                    childCount: _buildItems(state.tripHistory).length,
+              return CustomScrollView(
+                controller: _controller,
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  // ── Summary stats ─────────────────────────────────────────
+                  SliverToBoxAdapter(
+                    child: _SummaryStats(trips: state.tripHistory),
                   ),
-                ),
 
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(20.h),
-                    child: _loadingMore
-                        ? const Center(child: CircularProgressIndicator())
-                        : !_hasMore
-                            ? const Center(child: Text("All trips loaded"))
-                            : const SizedBox.shrink(),
+                  // ── Trip list ─────────────────────────────────────────────
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, i) {
+                          final item = items[i];
+
+                          if (item is String) {
+                            return _DateHeader(label: item);
+                          }
+
+                          final trip = item as TripHistoryModel;
+                          final isLast =
+                              i == items.length - 1 || items[i + 1] is String;
+
+                          return _AnimatedTripTile(
+                            trip: trip,
+                            isLast: isLast,
+                            index: i,
+                          );
+                        },
+                        childCount: items.length,
+                      ),
+                    ),
                   ),
-                ),
 
-                SliverToBoxAdapter(
-                  child: SizedBox(height: 100.h),
-                ),
-              ],
-            );
-          },
+                  // ── Load more / end indicator ─────────────────────────────
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20.h),
+                      child: _loadingMore
+                          ? const Center(child: CircularProgressIndicator())
+                          : !_hasMore
+                              ? Center(
+                                  child: Text(
+                                    l10n.tripAllLoaded,
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                    ),
+                  ),
+
+                  SliverToBoxAdapter(child: SizedBox(height: 100.h)),
+                ],
+              );
+            },
+          ),
         ),
       ),
-    ),
-  );
-}
-  /// Inserts date header strings between trips from different days
+    );
+  }
+
   List<dynamic> _buildItems(List<TripHistoryModel> trips) {
     final items = <dynamic>[];
     String? lastDate;
     for (final trip in trips) {
-      final date = _dateLabel(trip.boardedAt);
+      final date = _dateLabel(context, trip.boardedAt);
       if (date != lastDate) {
         items.add(date);
         lastDate = date;
@@ -199,16 +202,129 @@ class _TripsTabState extends State<TripsTab> {
     return items;
   }
 
-  String _dateLabel(DateTime dt) {
+  String _dateLabel(BuildContext context, DateTime dt) {
+    final l10n = AppLocalizations.of(context)!;
     final local = dt.toLocal();
     final now = DateTime.now();
-    if (local.year == now.year &&
-        local.month == now.month &&
-        local.day == now.day) return 'Today';
-    if (local.year == now.year &&
-        local.month == now.month &&
-        local.day == now.day - 1) return 'Yesterday';
-    return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
+    final today = DateTime(now.year, now.month, now.day);
+    final tripDay = DateTime(local.year, local.month, local.day);
+    final diff = today.difference(tripDay).inDays;
+
+    if (diff == 0) return l10n.tripToday;
+    if (diff == 1) return l10n.tripYesterday;
+   return DateFormat.yMMMd(
+  Localizations.localeOf(context).languageCode,
+).format(local);
+  }
+}
+
+// ── Summary Stats ─────────────────────────────────────────────────────────────
+
+class _SummaryStats extends StatelessWidget {
+  const _SummaryStats({required this.trips});
+  final List<TripHistoryModel> trips;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    final currency = NumberFormat.currency(
+  locale: Localizations.localeOf(context).toString(),
+  symbol: 'EGP',
+);
+
+    final totalFare = trips.fold<double>(0, (sum, t) => sum + t.fareCharged);
+    final completedCount = trips.where((t) => t.isCompleted).length;
+
+    final surfaceColor = isDark ? AppColors.darkCard : AppColors.lightSurface;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
+      child: Row(
+        children: [
+          Expanded(
+            child: _StatCard(
+              label: l10n.tripTotalTrips,
+              value: '${trips.length}',
+              sub: '$completedCount ${l10n.tripCompleted}',
+              color: colors.primary,
+              bg: surfaceColor,
+            ),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: _StatCard(
+              label: l10n.tripTotalSpent,
+
+              value: currency.format(totalFare),
+              sub: l10n.tripThisPeriod,
+              color: AppColors.success,
+              bg: surfaceColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.sub,
+    required this.color,
+    required this.bg,
+  });
+
+  final String label;
+  final String value;
+  final String sub;
+  final Color color;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: textTheme.labelSmall!.copyWith(
+              color: colors.onSurface.withValues(alpha: 0.45),
+              fontSize: 11.sp,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            value,
+            style: textTheme.titleMedium!.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.onSurface,
+              fontSize: 18.sp,
+            ),
+          ),
+          SizedBox(height: 2.h),
+          Text(
+            sub,
+            style: textTheme.labelSmall!.copyWith(
+              color: colors.onSurface.withValues(alpha: 0.35),
+              fontSize: 10.sp,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -221,15 +337,92 @@ class _DateHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: EdgeInsets.only(top: 20.h, bottom: 8.h, left: 4.w),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12.sp,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-          color: colors.onSurface.withValues(alpha: 0.4),
+      padding: EdgeInsets.only(top: 18.h, bottom: 8.h),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: colors.onSurface.withValues(alpha: 0.35),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Divider(
+              thickness: 0.5,
+              color: colors.onSurface.withValues(alpha: 0.1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Animated Trip Tile ────────────────────────────────────────────────────────
+
+class _AnimatedTripTile extends StatefulWidget {
+  const _AnimatedTripTile({
+    required this.trip,
+    required this.isLast,
+    required this.index,
+  });
+
+  final TripHistoryModel trip;
+  final bool isLast;
+  final int index;
+
+  @override
+  State<_AnimatedTripTile> createState() => _AnimatedTripTileState();
+}
+
+class _AnimatedTripTileState extends State<_AnimatedTripTile>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    // Clamp delay so off-screen items don't wait too long
+    final delay = Duration(milliseconds: (widget.index * 40).clamp(0, 300));
+
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    );
+    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.06),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
+
+    Future.delayed(delay, () {
+      if (mounted) _ctrl.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(
+        position: _slide,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: widget.isLast ? 0 : 8.h),
+          child: _TripTile(trip: widget.trip),
         ),
       ),
     );
@@ -239,142 +432,336 @@ class _DateHeader extends StatelessWidget {
 // ── Trip Tile ─────────────────────────────────────────────────────────────────
 
 class _TripTile extends StatelessWidget {
-  const _TripTile({required this.trip, this.isLast = false});
+  const _TripTile({required this.trip});
   final TripHistoryModel trip;
-  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final currency = NumberFormat.currency(
+  locale: Localizations.localeOf(context).toString(),
+  symbol: 'EGP',
+);
+
     final local = trip.boardedAt.toLocal();
-    final timeStr =
-        '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+final timeStr = DateFormat.jm(
+  Localizations.localeOf(context).languageCode,
+).format(local);
+
+    final accentColor = trip.isCompleted ? AppColors.success : colors.primary;
 
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => TripDetailScreen(trip: trip)),
+        MaterialPageRoute(
+          builder: (_) => TripDetailScreen(tripId: trip.tripId, trip: trip),
+        ),
       ),
       child: Container(
-        margin: EdgeInsets.only(bottom: isLast ? 0 : 8.h),
-        padding: EdgeInsets.all(14.w),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : AppColors.lightSurface,
           borderRadius: BorderRadius.circular(14.r),
           boxShadow: [
             BoxShadow(
-              color: colors.shadow.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+              color: colors.shadow.withValues(alpha: 0.04),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // ── Left accent bar ──────────────────────────────────────────
+              Container(width: 3.w, color: accentColor),
+
+              // ── Content ──────────────────────────────────────────────────
+              Expanded(
+                child: Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // ── Route visualization ────────────────────────────
+                      _RouteColumn(accentColor: accentColor),
+
+                      SizedBox(width: 10.w),
+
+                      // ── Trip info ──────────────────────────────────────
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              trip.displayTitle,
+                              style: textTheme.bodySmall!.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: colors.onSurface,
+                                fontSize: 12.sp,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(height: 10.h),
+                            Text(
+                              '#${trip.tripId}',
+                              style: textTheme.bodySmall!.copyWith(
+                                color: colors.onSurface.withValues(alpha: 0.5),
+                                fontSize: 12.sp,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(height: 6.h),
+                            _MetaRow(
+                              timeStr: timeStr,
+                              distanceKm: trip.distanceKm,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(width: 8.w),
+
+                      // ── Fare + badge + chevron ─────────────────────────
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                           currency.format(trip.fareCharged),
+                            style: textTheme.bodyMedium!.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          _StatusBadge(
+                            isCompleted: trip.isCompleted,
+                            completedLabel: l10n.tripDone,
+                            activeLabel: l10n.tripActive,
+                          ),
+                          SizedBox(height: 4.h),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 16.r,
+                            color: colors.onSurface.withValues(alpha: 0.2),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Route Column (dot → line → dot) ──────────────────────────────────────────
+
+class _RouteColumn extends StatelessWidget {
+  const _RouteColumn({required this.accentColor});
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 7.r,
+          height: 7.r,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: accentColor, width: 1.5),
+            color: Theme.of(context).scaffoldBackgroundColor,
+          ),
+        ),
+        SizedBox(
+          width: 1,
+          height: 18.h,
+          child: VerticalDivider(
+            thickness: 1,
+            color: colors.onSurface.withValues(alpha: 0.15),
+          ),
+        ),
+        Container(
+          width: 7.r,
+          height: 7.r,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: accentColor,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Meta Row ──────────────────────────────────────────────────────────────────
+
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({required this.timeStr, this.distanceKm});
+  final String timeStr;
+  final double? distanceKm;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final muted = colors.onSurface.withValues(alpha: 0.38);
+    final l10n = AppLocalizations.of(context)!;
+
+    return Row(
+      children: [
+        Icon(Icons.access_time_rounded, size: 10.r, color: muted),
+        SizedBox(width: 3.w),
+        Text(
+          timeStr,
+          style: TextStyle(fontSize: 10.sp, color: muted),
+        ),
+        if (distanceKm != null) ...[
+          SizedBox(width: 8.w),
+          Icon(Icons.straighten_rounded, size: 10.r, color: muted),
+          SizedBox(width: 3.w),
+          Text(
+           '${distanceKm!.toStringAsFixed(1)} ${l10n.km}',
+            style: TextStyle(fontSize: 10.sp, color: muted),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// ── Status Badge ─────────────────────────────────────────────────────────────
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({
+    required this.isCompleted,
+    required this.completedLabel,
+    required this.activeLabel,
+  });
+
+  final bool isCompleted;
+  final String completedLabel;
+  final String activeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    final bgColor = isCompleted
+        ? AppColors.success.withValues(alpha: 0.10)
+        : colors.primary.withValues(alpha: 0.08);
+
+    final textColor = isCompleted ? AppColors.success : colors.primary;
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Text(
+        isCompleted ? completedLabel : activeLabel,
+        style: TextStyle(
+          fontSize: 9.sp,
+          fontWeight: FontWeight.w700,
+          color: textColor,
+          letterSpacing: 0.2,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Skeleton Loading ──────────────────────────────────────────────────────────
+
+class _SkeletonList extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: 12.h),
+          // Stats skeleton
+          Row(
+            children: [
+              Expanded(child: _SkeletonBox(height: 70.h)),
+              SizedBox(width: 10.w),
+              Expanded(child: _SkeletonBox(height: 70.h)),
+            ],
+          ),
+          SizedBox(height: 20.h),
+          _SkeletonBox(height: 12.h, width: 60.w),
+          SizedBox(height: 10.h),
+          ...List.generate(5, (i) => _SkeletonTile()),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonTile extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      height: 76.h,
+      margin: EdgeInsets.only(bottom: 8.h),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : AppColors.lightSurface,
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(12.w),
         child: Row(
           children: [
-            Container(
-              width: 40.r,
-              height: 40.r,
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Icon(
-                Icons.directions_bus_rounded,
-                color: colors.primary,
-                size: 20.r,
-              ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _SkeletonBox(height: 7.r, width: 7.r, radius: 100),
+                SizedBox(height: 6.h),
+                _SkeletonBox(height: 18.h, width: 2.w),
+                SizedBox(height: 6.h),
+                _SkeletonBox(height: 7.r, width: 7.r, radius: 100),
+              ],
             ),
-
             SizedBox(width: 12.w),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    trip.displayTitle,
-                    style: textTheme.bodyMedium!.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.access_time_rounded,
-                        size: 11.r,
-                        color: colors.onSurface.withValues(alpha: 0.4),
-                      ),
-                      SizedBox(width: 3.w),
-                      Text(
-                        timeStr,
-                        style: textTheme.bodySmall!.copyWith(
-                          color: colors.onSurface.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      if (trip.distanceKm != null) ...[
-                        SizedBox(width: 10.w),
-                        Icon(
-                          Icons.straighten_rounded,
-                          size: 11.r,
-                          color: colors.onSurface.withValues(alpha: 0.4),
-                        ),
-                        SizedBox(width: 3.w),
-                        Text(
-                          '${trip.distanceKm!.toStringAsFixed(1)} km',
-                          style: textTheme.bodySmall!.copyWith(
-                            color: colors.onSurface.withValues(alpha: 0.45),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  _SkeletonBox(height: 11.h, width: 120.w),
+                  SizedBox(height: 10.h),
+                  _SkeletonBox(height: 10.h, width: 90.w),
+                  SizedBox(height: 6.h),
+                  _SkeletonBox(height: 9.h, width: 70.w),
                 ],
               ),
             ),
-
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Text(
-                  'EGP ${trip.fareCharged.toStringAsFixed(2)}',
-                  style: textTheme.bodyMedium!.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.onSurface,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-                  decoration: BoxDecoration(
-                    color: trip.isCompleted
-                        ? AppColors.success.withValues(alpha: 0.10)
-                        : colors.primary.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(5.r),
-                  ),
-                  child: Text(
-                    trip.isCompleted ? 'Done' : 'Active',
-                    style: TextStyle(
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.w600,
-                      color: trip.isCompleted
-                          ? AppColors.success
-                          : colors.primary,
-                    ),
-                  ),
-                ),
+                _SkeletonBox(height: 13.h, width: 60.w),
+                _SkeletonBox(height: 18.h, width: 36.w, radius: 20.r),
               ],
-            ),
-
-            SizedBox(width: 6.w),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 16.r,
-              color: colors.onSurface.withValues(alpha: 0.2),
             ),
           ],
         ),
@@ -383,39 +770,81 @@ class _TripTile extends StatelessWidget {
   }
 }
 
-// ── Empty state ───────────────────────────────────────────────────────────────
+class _SkeletonBox extends StatelessWidget {
+  const _SkeletonBox({
+    required this.height,
+    this.width,
+    this.radius = 4,
+  });
+
+  final double height;
+  final double? width;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : Colors.black.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
+// ── Empty State ───────────────────────────────────────────────────────────────
 
 class _EmptyTrips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.directions_bus_outlined,
-            size: 52.r,
-            color: colors.primary.withValues(alpha: 0.2),
-          ),
-          SizedBox(height: 14.h),
-          Text(
-            'No trips yet',
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: colors.onSurface.withValues(alpha: 0.4),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 40.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 72.r,
+              height: 72.r,
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.07),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.directions_bus_outlined,
+                size: 34.r,
+                color: colors.primary.withValues(alpha: 0.4),
+              ),
             ),
-          ),
-          SizedBox(height: 6.h),
-          Text(
-            'Your trip history will appear here',
-            style: TextStyle(
-              fontSize: 13.sp,
-              color: colors.onSurface.withValues(alpha: 0.3),
+            SizedBox(height: 20.h),
+            Text(
+              l10n.tripNoTrips,
+              textAlign: TextAlign.center,
+              style: textTheme.titleSmall!.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colors.onSurface.withValues(alpha: 0.55),
+              ),
             ),
-          ),
-        ],
+            SizedBox(height: 6.h),
+            Text(
+              l10n.tripNoTripsSubtitle,
+              textAlign: TextAlign.center,
+              style: textTheme.bodySmall!.copyWith(
+                color: colors.onSurface.withValues(alpha: 0.32),
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:rider_app/core/app_constants.dart';
 import 'package:rider_app/cubit/bus/bus_cubit.dart';
-import 'package:rider_app/cubit/profile/profile_cubit.dart';
-import 'package:rider_app/cubit/profile/profile_state.dart';
+
 import 'package:rider_app/features/busses/select_bus_screen.dart';
 import 'package:rider_app/features/widgets/shared_widgets.dart';
+import 'package:rider_app/l10n/app_localizations.dart';
 
 class FavouriteBusTeaser extends StatelessWidget {
   const FavouriteBusTeaser({super.key});
@@ -14,7 +13,7 @@ class FavouriteBusTeaser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
+    final l10n = AppLocalizations.of(context)!;
     return BlocBuilder<BusCubit, BusState>(
   buildWhen: (prev, curr) => prev.preferredBus != curr.preferredBus,
   builder: (context, state) {
@@ -52,7 +51,7 @@ class FavouriteBusTeaser extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Favourite Bus',
+                      l10n.favBusTitle,
                       style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                             fontWeight: FontWeight.w600,
                             color: colors.onSurface,
@@ -62,7 +61,7 @@ class FavouriteBusTeaser extends StatelessWidget {
                     Text(
                       bus != null
                           ? '${bus.numberLine} · ${bus.numberBus}'
-                          : 'No favourite set yet',
+                          : l10n.favBusNone,
                       style: Theme.of(context).textTheme.bodySmall!.copyWith(
                             color: colors.onSurface.withValues(alpha: 0.6),
                           ),

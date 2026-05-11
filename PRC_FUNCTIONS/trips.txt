@@ -27,10 +27,8 @@ USING (
   )
 );
 
-CREATE OR REPLACE VIEW vw_trip_history
-WITH (security_invoker = true)
-AS
-SELECT
+CREATE VIEW vw_trip_history AS
+SELECT 
   th.history_id,
   th.user_id,
   th.trip_id,

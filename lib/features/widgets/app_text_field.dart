@@ -180,7 +180,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       controller: widget.controller,
       focusNode: widget.focusNode,
       nextFocusNode: widget.nextFocusNode,
-      label: widget.label ?? 'Password',
+      label: widget.label ?? context.l.authPassword,
       icon: Icons.lock_outline_rounded,
       obscure: !_visible,
       textInputAction: widget.textInputAction,

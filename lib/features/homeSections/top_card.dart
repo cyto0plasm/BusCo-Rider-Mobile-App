@@ -5,6 +5,8 @@ import 'package:rider_app/core/ui_constants.dart';
 import 'package:rider_app/cubit/location/location_cubit.dart';   // ← add
 import 'package:rider_app/cubit/location/location_state.dart';   // ← add
 import 'package:rider_app/features/widgets/shared_widgets.dart';
+import 'package:rider_app/l10n/app_localizations.dart';
+import 'package:rider_app/models/bus_stop_model.dart';
 
 class HomeTopCard extends StatelessWidget {
   const HomeTopCard({
@@ -22,6 +24,7 @@ class HomeTopCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return AppCard(
       child: Column(
@@ -35,7 +38,7 @@ class HomeTopCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Where are you?',
+                      l10n.homeWhereAreYou,
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w800,
@@ -65,7 +68,7 @@ class HomeTopCard extends StatelessWidget {
               ),
               SizedBox(width: 5.w),
               Text(
-                'NEARBY STOPS',
+                l10n.homeNearbyStops,
                 style: TextStyle(
                   fontSize: 10.sp,
                   fontWeight: FontWeight.w700,
@@ -95,26 +98,8 @@ class HomeTopCard extends StatelessWidget {
   }
 }
 
-// ── Data model for a stop ─────────────────────────────────────────────────────
 
-class BusStop {
-  final String name;
-  final String distanceLabel;   // e.g. "120 m"
-  final List<IncomingBus> buses;
 
-  const BusStop({
-    required this.name,
-    required this.distanceLabel,
-    this.buses = const [],
-  });
-}
-
-class IncomingBus {
-  final String lineNumber;
-  final int etaMinutes; // 0 = arriving now
-
-  const IncomingBus({required this.lineNumber, required this.etaMinutes});
-}
 
 // ── Location Pill ─────────────────────────────────────────────────────────────
 
@@ -124,6 +109,7 @@ class _LocationPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocBuilder<LocationCubit, LocationState>(
       builder: (context, state) {
@@ -131,13 +117,13 @@ class _LocationPill extends StatelessWidget {
         final double opacity;
 
         if (state.loading) {
-          label   = 'Detecting location…';
+          label   = l10n.locationDetecting;
           opacity = 0.35;
         } else if (state.error != null) {
-          label   = 'Location unavailable';
+          label   = l10n.locationUnavailable;
           opacity = 0.35;
         } else {
-          label   = state.address ?? 'Detecting location…';
+          label   = state.address ?? l10n.locationDetecting;
           opacity = state.address != null ? 0.55 : 0.35;
         }
 
@@ -228,6 +214,7 @@ class _StopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       children: [
@@ -311,7 +298,7 @@ class _StopRow extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                arriving ? 'Now' : '${bus.etaMinutes}m',
+                                arriving ? l10n.busNow : '${bus.etaMinutes}m',
                                 style: TextStyle(
                                   fontSize: 9.sp,
                                   fontWeight: FontWeight.w600,
@@ -355,6 +342,8 @@ class _EmptyStops extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    
     return Container(
       padding: EdgeInsets.symmetric(vertical: 18.h),
       alignment: Alignment.center,
@@ -364,7 +353,7 @@ class _EmptyStops extends StatelessWidget {
               size: 26.r, color: cs.primary.withValues(alpha: 0.25)),
           SizedBox(height: 8.h),
           Text(
-            'Looking for stops near you…',
+            l10n.homeLookingForStops,
             style: TextStyle(
               fontSize: 12.sp,
               color: cs.onSurface.withValues(alpha: 0.35),

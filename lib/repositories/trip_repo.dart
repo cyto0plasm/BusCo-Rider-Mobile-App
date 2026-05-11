@@ -10,14 +10,19 @@ class TripRepository {
     PassengerModel passenger, {
     int limit = 20,
     int offset = 0,
-  }) async {
+  }) {
     if (!passenger.hasLegacyLink) {
-      throw const TripException('Account not linked — contact support');
+      throw const TripException('Account not linked');
     }
+
     return _service.getTripHistory(
       passenger.legacyUserId!,
       limit: limit,
       offset: offset,
     );
+  }
+
+  Future<TripHistoryModel> getTripById(int tripId) {
+    return _service.getTripById(tripId);
   }
 }

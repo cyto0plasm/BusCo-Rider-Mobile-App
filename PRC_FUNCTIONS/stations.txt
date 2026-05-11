@@ -1,0 +1,33 @@
+CREATE OR REPLACE FUNCTION get_nearby_stations(
+  user_lat double precision,
+  user_lng double precision
+)
+RETURNS TABLE (
+  station_id int,
+  name varchar,
+  dist_meters float,
+  active_lines text[]
+) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT 
+    s.station_id,
+    s.name,
+
+    (
+      6371000 * acos(
+        cos(radians(user_lat)) *
+        cos(radians(s.location_lat::double precision)) *
+        cos(radians(s.location_lng::double precision) - radians(user_lng)) +
+        sin(radians(user_lat)) *
+        sin(radians(s.location_lat::double precision))
+      )
+    ) AS dist_meters,
+
+    ARRAY['101','202']::text[] AS active_lines
+
+  FROM stations s
+  ORDER BY dist_meters ASC
+  LIMIT 3;
+END;
+$$ LANGUAGE plpgsql;

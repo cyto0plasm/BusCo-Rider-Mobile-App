@@ -1,0 +1,9 @@
+{
+  "@@locale": "en",
+
+  "navHome": "Home",
+  "navWallet": "Wallet",
+  "navScan": "Scan",
+  "navTrips": "Trips",
+  "navProfile": "Profile"
+}

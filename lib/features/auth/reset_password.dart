@@ -75,8 +75,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
               child: AuthScreenShell(
                 showBackButton: true,
                 topContent: AuthHeadline(
-                  title:    context.l.resetPassword,
-                  subtitle: context.l.resetPasswordSubtitle,
+                  title:    context.l.authResetPassword,
+                  subtitle: context.l.authResetPasswordSubtitle,
                 ),
                 card: AuthCard(
                   child: Form(
@@ -88,11 +88,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
 
                         // ── Success state ──────────────────────────────
                         if (sent) ...[
-                          AppSuccessBanner(message: context.l.resetLinkSent),
+                          AppSuccessBanner(message: context.l.authResetLinkSent),
                           SizedBox(height: 24.h),
                           AppTextField(
                             controller: _emailCtrl,
-                            label:      context.l.email,
+                            label:      context.l.authEmail,
                             icon:       Icons.email_outlined,
                             enabled:    false,
                           ),
@@ -102,14 +102,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                           AppTextField(
                             controller:      _emailCtrl,
                             focusNode:       _emailFocus,
-                            label:           context.l.email,
+                            label:           context.l.authEmail,
                             icon:            Icons.email_outlined,
                             keyboardType:    TextInputType.emailAddress,
                             textInputAction: TextInputAction.done,
                             onEditingComplete: _submit,
                             validator: (v) {
-                              if (v == null || v.trim().isEmpty) return context.l.emailRequired;
-                              if (!v.contains('@'))              return context.l.emailInvalid;
+                              if (v == null || v.trim().isEmpty) return context.l.authEmailRequired;
+                              if (!v.contains('@'))              return context.l.authEmailInvalid;
                               return null;
                             },
                           ),
@@ -126,7 +126,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                         // ── Primary button ─────────────────────────────
                         if (sent)
                           AppOutlinedButton(
-                            label: context.l.backToSignIn,
+                            label: context.l.authBackToSignIn,
                             icon:  Icons.arrow_back_rounded,
                             onTap: () => Navigator.pushNamedAndRemoveUntil(
                               context,
@@ -136,7 +136,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                           )
                         else
                           AppButton(
-                            label:     context.l.sendResetLink,
+                            label:     context.l.authSendResetLink,
                             onTap:     _submit,
                             isLoading: isLoading,
                             icon:      Icons.send_rounded,
@@ -145,10 +145,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                         // ── Back to sign in (before sent) ──────────────
                         if (!sent) ...[
                           SizedBox(height: 20.h),
-                          AuthDividerRow(label: context.l.rememberPassword),
+                          AuthDividerRow(label: context.l.authRememberPassword),
                           SizedBox(height: 16.h),
                           AppOutlinedButton(
-                            label: context.l.backToSignIn,
+                            label: context.l.authBackToSignIn,
                             onTap: () => Navigator.pop(context),
                           ),
                         ],

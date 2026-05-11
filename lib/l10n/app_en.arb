@@ -1,46 +1,312 @@
 {
   "@@locale": "en",
+
+
   "appName": "BusCo",
-  "welcomeBack": "Welcome Back",
-  "signInSubtitle": "Sign in to continue",
-  "accountLogin": "Account Login",
-  "credentialsSubtitle": "Enter your details below",
-  "email": "Email",
-  "password": "Password",
-  "forgotPassword": "Forgot password?",
-  "emailRequired": "Please enter your email",
-  "emailInvalid": "Enter a valid email",
-  "passwordRequired": "Please enter your password",
-  "passwordTooShort": "Password must be at least 6 characters",
-  "signIn": "Sign In",
-  "newToApp": "New to BusCo Rider?",
-  "createAccount": "Create Account",
-  "loggedIn": "Logged in successfully",
-  "welcomeUser": "Welcome back, {name}!",
-  "fullName": "Full Name",
-  "phoneNumber": "Phone Number",
-  "confirmPassword": "Confirm Password",
-  "nameRequired": "Please enter your name",
-  "nameTooShort": "Name must be at least 3 characters",
-  "phoneRequired": "Please enter your phone number",
-  "phoneInvalid": "Enter a valid phone number",
-  "passwordTooShortLong": "Password must be at least 8 characters",
-  "confirmPasswordRequired": "Please confirm your password",
-  "passwordsDoNotMatch": "Passwords do not match",
-  "yourDetails": "Your details",
-  "fillFieldsBelow": "Fill in the fields below",
-  "createAccountButton": "Create Account",
-  "alreadyHaveAccount": "Already have an account?",
-  "signInLink": "Sign In",
-  "joinSubtitle": "Join BusCo and start riding",
 
 
-  "resetPassword": "Reset Password",
-"resetPasswordSubtitle": "We'll send a reset link to your email",
-"forgotYourPassword": "Forgot your password?",
-"resetPasswordCaption": "Enter the email linked to your account and we'll send you a reset link.",
-"resetLinkSent": "Reset link sent! Check your inbox.",
-"sendResetLink": "Send Reset Link",
-"backToSignIn": "Back to Sign In",
-"rememberPassword": "Remember your password?"
+  "authWelcomeBack": "Welcome Back",
+  "authSignInSubtitle": "Sign in to continue",
+  "authAccountLogin": "Account Login",
+  "authCredentialsSubtitle": "Enter your details below",
+
+  "authEmail": "Email",
+  "authPassword": "Password",
+
+  "authForgotPassword": "Forgot password?",
+
+  "authEmailRequired": "Please enter your email",
+  "authEmailInvalid": "Enter a valid email",
+
+  "authPasswordRequired": "Please enter your password",
+  "authPasswordTooShort": "Password must be at least 6 characters",
+
+  "authSignIn": "Sign In",
+
+  "authNewToApp": "New to BusCo Rider?",
+  "authCreateAccount": "Create Account",
+
+  "authLoggedIn": "Logged in successfully",
+  "authWelcomeUser": "Welcome back, {name}!",
+  "@authWelcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+
+
+  "authFullName": "Full Name",
+  "authPhoneNumber": "Phone Number",
+  "authConfirmPassword": "Confirm Password",
+
+  "authNameRequired": "Please enter your name",
+  "authNameTooShort": "Name must be at least 3 characters",
+
+  "authPhoneRequired": "Please enter your phone number",
+  "authPhoneInvalid": "Enter a valid phone number",
+
+  "authPasswordTooShortLong": "Password must be at least 8 characters",
+
+  "authConfirmPasswordRequired": "Please confirm your password",
+  "authPasswordsDoNotMatch": "Passwords do not match",
+
+  "authYourDetails": "Your details",
+  "authFillFieldsBelow": "Fill in the fields below",
+
+  "authCreateAccountButton": "Create Account",
+
+  "authAlreadyHaveAccount": "Already have an account?",
+  "authSignInLink": "Sign In",
+
+  "authJoinSubtitle": "Join BusCo and start riding",
+
+
+  "authResetPassword": "Reset Password",
+
+  "authResetPasswordSubtitle":
+      "We'll send a reset link to your email",
+
+  "authForgotYourPassword": "Forgot your password?",
+
+  "authResetPasswordCaption":
+      "Enter the email linked to your account and we'll send you a reset link.",
+
+  "authResetLinkSent":
+      "Reset link sent! Check your inbox.",
+
+  "authSendResetLink": "Send Reset Link",
+
+  "authBackToSignIn": "Back to Sign In",
+
+  "authRememberPassword": "Remember your password?",
+
+
+  "navHome": "Home",
+"navWallet": "Wallet",
+"navTrips": "Trips",
+"navProfile": "Profile",
+"navScan": "Scan",
+
+
+"homeGreetingMorning": "Good morning,",
+"homeGreetingAfternoon": "Good afternoon,",
+"homeGreetingEvening": "Good evening,",
+
+
+"homeWhereAreYou": "Where are you?",
+"homeNearbyStops": "NEARBY STOPS",
+
+"locationDetecting": "Detecting location…",
+"locationUnavailable": "Location unavailable",
+
+"homeLookingForStops": "Looking for stops near you…",
+
+"busNow": "Now",
+
+
+  "walletBalance": "Wallet Balance",
+  "walletNoWalletLinked": "No wallet linked",
+  "walletTopUp": "Top Up",
+
+  
+  "tripsToday": "Today's Trips",
+  "tripsSeeAll": "See all",
+  "tripsNoTripsToday": "No trips today yet.",
+
+    "favBusTitle": "Favourite Bus",
+  "favBusNone": "No favourite set yet",
+
+
+
+   "profileTitle": "Profile",
+
+  "profileSettings": "Settings",
+
+  "profileAccountInfo": "Account Information",
+  "profileFullName": "Full Name",
+  "profileEmail": "Email Address",
+  "profilePhone": "Phone Number",
+
+  "profileTransitCard": "Transit Card",
+  "profileNoCard": "No card assigned yet",
+  "profileIssued": "Issued {date}",
+
+  "profileWallet": "Wallet",
+  "profileBalance": "Balance",
+
+  "profileBlocked": "Blocked",
+  "profileActive": "Active",
+
+  "profileEdit": "Edit {field}",
+  "@profileEdit": {
+    "placeholders": {
+      "field": {}
+    }
+  },
+
+  "profileSaveChanges": "Save Changes",
+
+  "profileTakePhoto": "Take a Photo",
+  "profileChooseGallery": "Choose from Gallery",
+
+
+   "tripHistoryTitle": "Trip History",
+
+  "tripAllLoaded": "All trips loaded",
+
+  "tripToday": "Today",
+  "tripYesterday": "Yesterday",
+
+  "tripDone": "Done",
+  "tripActive": "Active",
+
+  "tripNoTrips": "No trips yet",
+  "tripNoTripsSubtitle": "Your trip history will appear here",
+
+
+  "notificationsTitle": "Notifications",
+  "notificationsClearAll": "Clear all",
+
+  "notificationsToday": "Today",
+  "notificationsEarlier": "Earlier",
+
+  "notificationsJustNow": "Just now",
+  "notificationsMinutesAgo": "{count}m ago",
+  "@notificationsMinutesAgo": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+
+  "notificationsHoursAgo": "{count}h ago",
+  "@notificationsHoursAgo": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+
+  "notificationsDaysAgo": "{count}d ago",
+  "@notificationsDaysAgo": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+
+  "notificationsEmptyTitle": "All caught up",
+  "notificationsEmptySubtitle": "No notifications yet",
+
+
+   "wallet": "Wallet",
+  "recentTrips": "Recent trips",
+  "transactionsCount": "{count} transactions",
+  "@transactionsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+
+  "availableBalance": "AVAILABLE BALANCE",
+  "spentThisMonth": "Spent this month",
+  "tripsThisMonth": "Trips this month",
+  "tripSingular": "trip",
+  "tripPlural": "trips",
+
+  "topUp": "Top up",
+
+  "tripNumber": "Trip #{id}",
+  "@tripNumber": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+
+  "done": "Done",
+  "active": "Active",
+
+  "noTripsYet": "No trips yet",
+  "fareHistoryEmpty": "Your fare history will appear here",
+
+  "somethingWentWrong": "Something went wrong",
+  "tryAgain": "Try again",
+
+  "refresh": "Refresh",
+
+
+  "tripTotalTrips": "Total trips",
+  "tripCompleted": "completed",
+  "tripTotalSpent": "Total spent",
+  "tripThisPeriod": "this period",
+  "km": "km",
+
+   "walletTopUpTitle": "Top up wallet",
+  "walletCurrentBalance": "Current balance",
+  "walletQuickAmounts": "Quick amounts",
+  "walletEnterAmount": "Or enter amount",
+  "walletPayWith": "Pay with",
+
+  "walletCardTitle": "Credit / Debit card",
+  "walletCardSubtitle": "Visa, Mastercard via Paymob",
+
+  "walletFawryTitle": "Fawry",
+  "walletFawrySubtitle": "Pay at any Fawry outlet",
+
+  "walletSecureNote": "Secured by Paymob",
+
+  "walletSelectAmount": "Select an amount",
+  "walletAmountHint": "0.00",
+  "currencyPrefix": "EGP",
+
+  "walletPayAmount": "Pay EGP {amount}",
+
+
+  "tripDetailsTitle": "Trip Details",
+"tripStatusCompleted": "Completed",
+"tripStatusInProgress": "In Progress",
+
+"tripFareCharged": "Fare Charged",
+"tripBoardedAt": "Boarded At",
+"tripAlightedAt": "Alighted At",
+"tripDuration": "Duration",
+"tripDistance": "Distance",
+
+"tripId": "Trip ID",
+"tripCardId": "Card ID",
+
+
+  "settings": "Settings",
+  "preferences": "Preferences",
+  "profile": "Profile",
+  "profile_subtitle": "Name, email & avatar",
+  "language": "Language",
+  "appearance": "Appearance",
+  "notifications": "Notifications",
+  "font_size": "Font Size",
+  "account": "Account",
+  "reset_password": "Reset Password",
+  "change_email": "Change Email",
+  "sign_out": "Sign Out",
+  "delete_account": "Delete Account",
+  "legal": "Legal",
+  "privacy_policy": "Privacy Policy",
+  "terms_of_service": "Terms of Service",
+  "sign_out_title": "Sign Out",
+  "sign_out_message": "Are you sure you want to sign out?",
+  "delete_account_title": "Delete Account",
+  "delete_account_message": "This is permanent and cannot be undone. All your data will be deleted.",
+  "cancel": "Cancel",
+  "apply": "Apply",
+  "text_size": "Text Size",
+  "text_size_desc": "Adjust how text appears across the app",
+  "preview_title": "Preview Title",
+  "preview_desc": "This is how your text will look in the app.",
+  "quick_amounts": "QUICK AMOUNTS",
+  "enter_amount": "OR ENTER AMOUNT",
+  "pay_with": "PAY WITH",
+  "credit_card": "Credit / Debit card",
+  "fawry": "Fawry",
+  "secured_by": "Secured by Paymob",
+  "select_amount": "Select an amount"
+
+
+
 }

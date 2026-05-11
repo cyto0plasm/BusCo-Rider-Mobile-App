@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:rider_app/models/trip_history_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -34,11 +33,15 @@ class TripService {
           .order('boarded_at', ascending: false)
           .range(offset, offset + limit - 1);
 
-      return (data as List).map((e) {
-        final bus = e['trips']?['buses'];
+      final list = data as List<dynamic>;
+
+      return list.map((e) {
+        final map = e as Map<String, dynamic>;
+        final bus = map['trips']?['buses'];
+
         return TripHistoryModel.fromJson({
-          ...e as Map<String, dynamic>,
-          'number_bus':  bus?['number_bus'],
+          ...map,
+          'number_bus': bus?['number_bus'],
           'number_line': bus?['number_line'],
         });
       }).toList();
@@ -46,4 +49,24 @@ class TripService {
       throw TripException(e.message);
     }
   }
+
+  Future<TripHistoryModel> getTripById(int tripId) async {
+  try {
+    final data = await _db
+        .from('trips_history')
+        .select()
+        .eq('trip_id', tripId)
+        .limit(1);
+
+    if (data.isEmpty) {
+      throw TripException('Trip not found');
+    }
+
+    return TripHistoryModel.fromJson(
+      Map<String, dynamic>.from(data.first),
+    );
+  } on PostgrestException catch (e) {
+    throw TripException(e.message);
+  }
+}
 }

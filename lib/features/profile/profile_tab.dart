@@ -9,6 +9,7 @@ import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_state.dart';
 import 'package:rider_app/features/settings/settings_screen.dart';
+import 'package:rider_app/l10n/app_localizations.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -48,11 +49,12 @@ void initState() {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       appBar: AppBar(
-        title: Text("Profile", style: AppTextStyles.pageTitle(context)),
+        title: Text(l10n.profileTitle, style: AppTextStyles.pageTitle(context)),
         centerTitle: true,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
@@ -99,42 +101,42 @@ void initState() {
                   _buildAvatar(context, state),
                   const SizedBox(height: 32),
 
-                  _buildSectionHeader(context, "Account Information"),
+                  _buildSectionHeader(context, l10n.profileAccountInfo),
                   _buildActionTile(
                     context,
                     icon: Icons.person_outline,
-                    label: "Full Name",
+                    label: l10n.profileFullName,
                     value: state.user.name,
                     onTap: () =>
-                        _showEditSheet(context, "Name", state.user.name),
+                        _showEditSheet(context, l10n.profileTitle, state.user.name),
                   ),
 
                   _buildActionTile(
                     context,
                     icon: Icons.email_outlined,
-                    label: "Email Address",
+                    label: l10n.profileEmail,
                     value: state.user.email,
                     onTap: () =>
-                        _showEditSheet(context, "Email", state.user.email),
+                        _showEditSheet(context, l10n.profileEmail, state.user.email),
                   ),
 
                   _buildActionTile(
                     context,
                     icon: Icons.phone_outlined,
-                    label: "Phone Number",
+                    label: l10n.profilePhone,
                     value: state.user.phone,
                     onTap: () =>
-                        _showEditSheet(context, "Phone", state.user.phone),
+                        _showEditSheet(context, l10n.profilePhone, state.user.phone),
                   ),
 
                   const SizedBox(height: 32),
 
-                  _buildSectionHeader(context, "Transit Card"),
+                  _buildSectionHeader(context, l10n.profileTransitCard),
                   _buildCardSection(context, state),
 
                   if (state.user.hasWallet) ...[
                     const SizedBox(height: 32),
-                    _buildSectionHeader(context, "Wallet"),
+                    _buildSectionHeader(context, l10n.profileWallet),
                     _buildWalletTile(context, state),
                   ],
 
@@ -151,6 +153,7 @@ void initState() {
 
   // ─── Card Section ─────────────────────────────────────────────────────────
 Widget _buildWalletTile(BuildContext context, ProfileState state) {
+  final l10n = AppLocalizations.of(context)!;
   return Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
@@ -168,7 +171,7 @@ Widget _buildWalletTile(BuildContext context, ProfileState state) {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Balance", style: AppTextStyles.label(context)),
+            Text(l10n.profileWallet, style: AppTextStyles.label(context)),
             const SizedBox(height: 2),
             Text(
               state.user.formattedBalance,
@@ -182,6 +185,7 @@ Widget _buildWalletTile(BuildContext context, ProfileState state) {
   );
 }
   Widget _buildCardSection(BuildContext context, ProfileState state) {
+    final l10n = AppLocalizations.of(context)!;
     if (state.isCardLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
@@ -205,7 +209,7 @@ Widget _buildWalletTile(BuildContext context, ProfileState state) {
                 color: AppColors.mutedBlue.withValues(alpha: 0.5)),
             const SizedBox(width: 12),
             Text(
-              "No card assigned yet",
+              l10n.profileNoCard,
               style: AppTextStyles.muted(context),
             ),
           ],
@@ -227,7 +231,7 @@ Widget _buildWalletTile(BuildContext context, ProfileState state) {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Transit Card",
+                l10n.profileTransitCard,
                 style: AppTextStyles.label(context)
                     .copyWith(color: Colors.white70),
               ),
@@ -241,7 +245,7 @@ Widget _buildWalletTile(BuildContext context, ProfileState state) {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  card.blocked ? "Blocked" : "Active",
+                  card.blocked ? l10n.profileBlocked : l10n.profileActive,
                   style: TextStyle(
                     color: card.blocked ? Colors.redAccent : Colors.greenAccent,
                     fontSize: 12,
@@ -264,7 +268,7 @@ Widget _buildWalletTile(BuildContext context, ProfileState state) {
           ),
           const SizedBox(height: 12),
           Text(
-            "Issued ${_formatDate(card.createdAt)}",
+            l10n.profileIssued(_formatDate(card.createdAt)),
             style: AppTextStyles.muted(context)
                 .copyWith(color: Colors.white54, fontSize: 12),
           ),
@@ -364,6 +368,7 @@ Widget _buildAvatar(BuildContext context, ProfileState state) {
 void _showEditSheet(
     BuildContext context, String fieldName, String currentValue) {
   final controller = TextEditingController(text: currentValue);
+  final l10n = AppLocalizations.of(context)!;
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -388,9 +393,9 @@ void _showEditSheet(
           TextField(
             controller: controller,
             autofocus: true,
-            keyboardType: fieldName == 'Phone'
+            keyboardType: fieldName == l10n.profilePhone
                 ? TextInputType.phone
-                : fieldName == 'Email'
+                : fieldName == l10n.profileEmail
                     ? TextInputType.emailAddress
                     : TextInputType.text,
             decoration: InputDecoration(
@@ -412,11 +417,11 @@ void _showEditSheet(
                 if (value.isEmpty) return;
                 final cubit = context.read<ProfileCubit>();
                 Navigator.pop(context);
-                if (fieldName == 'Name') {
+                if (fieldName == l10n.profileTitle) {
                   await cubit.updateName(value);
-                } else if (fieldName == 'Email') {
+                } else if (fieldName == l10n.profileEmail) {
                   await cubit.updateEmail(value);
-                } else if (fieldName == 'Phone') {
+                } else if (fieldName == l10n.profilePhone) {
                   await cubit.updatePhone(value);
                 }
               },
@@ -427,7 +432,7 @@ void _showEditSheet(
                         BorderRadius.circular(AppDimens.radiusButton)),
               ),
               child: Text(
-                "Save Changes",
+                l10n.profileSaveChanges,
                 style: AppTextStyles.buttonText(context)
                     .copyWith(color: Colors.white),
               ),
@@ -441,6 +446,7 @@ void _showEditSheet(
 
 
 void _showImageSourceSheet(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
   showModalBottomSheet(
     context: context,
     backgroundColor: Theme.of(context).colorScheme.surface,
@@ -463,7 +469,7 @@ void _showImageSourceSheet(BuildContext context) {
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined,
                 color: AppColors.dustyBlue),
-            title: const Text("Take a Photo"),
+            title:  Text(l10n.profileTakePhoto),
             onTap: () {
               Navigator.pop(context);
               context
@@ -474,7 +480,7 @@ void _showImageSourceSheet(BuildContext context) {
           ListTile(
             leading: const Icon(Icons.photo_library_outlined,
                 color: AppColors.dustyBlue),
-            title: const Text("Choose from Gallery"),
+            title: Text(l10n.profileChooseGallery),
             onTap: () {
               Navigator.pop(context);
               context

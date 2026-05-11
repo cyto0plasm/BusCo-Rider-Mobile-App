@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/core/app_constants.dart';
 import 'package:rider_app/cubit/main/nav_cubit.dart';
 import 'package:rider_app/cubit/notification/cubit/notification_cubit.dart';
+import 'package:rider_app/l10n/app_localizations.dart';
 import 'package:rider_app/models/passenger_model.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -11,11 +12,19 @@ class HomeHeader extends StatelessWidget {
 
   final PassengerModel user;
 
-  String _greeting() {
+String _greeting(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
   final hour = DateTime.now().hour;
-  if (hour < 12) return 'Good morning,';
-  if (hour < 17) return 'Good afternoon,';
-  return 'Good evening,';
+
+  if (hour < 12) {
+    return l10n.homeGreetingMorning;
+  }
+
+  if (hour < 17) {
+    return l10n.homeGreetingAfternoon;
+  }
+
+  return l10n.homeGreetingEvening;
 }
 
   @override
@@ -31,7 +40,7 @@ class HomeHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _greeting(),
+              _greeting(context),
               style: textTheme.bodySmall!.copyWith(
                 color: colors.onSurface.withValues(alpha: 0.6),
                 fontSize: 13.sp,

@@ -1,0 +1,9 @@
+{
+  "@@locale": "ar",
+
+  "navHome": "الرئيسية",
+  "navWallet": "المحفظة",
+  "navScan": "مسح",
+  "navTrips": "الرحلات",
+  "navProfile": "الملف الشخصي"
+}

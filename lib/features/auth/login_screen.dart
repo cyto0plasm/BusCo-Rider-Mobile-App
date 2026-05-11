@@ -93,8 +93,8 @@ class _LoginScreenState extends State<LoginScreen>
               position: _slideAnim,
               child: AuthScreenShell(
                 topContent: AuthHeadline(
-                  title: context.l.welcomeBack,
-                  subtitle: context.l.signInSubtitle,
+                  title: context.l.authWelcomeBack,
+                  subtitle: context.l.authSignInSubtitle,
                 ),
                 card: AuthCard(
                   child: Form(
@@ -103,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          context.l.accountLogin,
+                          context.l.authAccountLogin,
                           style: Theme.of(context)
                               .textTheme
                               .titleLarge!
@@ -113,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen>
                         SizedBox(height: 4.h),
 
                         Text(
-                          context.l.credentialsSubtitle,
+                          context.l.authCredentialsSubtitle,
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall!
@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen>
                           controller: _emailCtrl,
                           focusNode: _emailFocus,
                           nextFocusNode: _passwordFocus,
-                          label: context.l.email,
+                          label: context.l.authEmail,
                           icon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
@@ -171,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen>
                               AppRoutes.resetPassword,
                             ),
                             child: Text(
-                              context.l.forgotPassword,
+                              context.l.authForgotPassword,
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w600,
@@ -187,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen>
                         ],
 
                         AppButton(
-                          label: context.l.signIn,
+                          label: context.l.authSignIn,
                           onTap: _submit,
                           isLoading: state is AuthLoading,
                           icon: Icons.arrow_forward_rounded,
@@ -195,12 +195,12 @@ class _LoginScreenState extends State<LoginScreen>
 
                         SizedBox(height: 20.h),
 
-                        AuthDividerRow(label: context.l.newToApp),
+                        AuthDividerRow(label: context.l.authNewToApp),
 
                         SizedBox(height: 16.h),
 
                         AppOutlinedButton(
-                          label: context.l.createAccount,
+                          label: context.l.authCreateAccount,
                           onTap: () => Navigator.pushNamed(
                             context,
                             AppRoutes.register,

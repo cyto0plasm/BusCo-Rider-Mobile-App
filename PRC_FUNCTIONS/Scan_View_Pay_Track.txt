@@ -1,0 +1,213 @@
+-- create or replace function public.sp_preview_passenger_qr_scan(
+--   p_trip_id integer
+-- )
+-- returns jsonb
+-- language plpgsql
+-- as $$
+-- declare
+--   v_trip record;
+--   v_user_id integer;
+--   v_wallet_balance numeric;
+--   v_fare numeric := 12.00; -- flat fare for now, adjust later
+-- begin
+
+--   v_user_id := current_passenger_id();
+
+--   if v_user_id is null then
+--     return jsonb_build_object(
+--       'success', false,
+--       'message', 'Not authenticated'
+--     );
+--   end if;
+
+--   select t.trip_id, t.active, t.bus_id, t.driver_id, t.passenger_count
+--   into v_trip
+--   from trips t
+--   where t.trip_id = p_trip_id;
+
+--   if not found then
+--     return jsonb_build_object(
+--       'success', false,
+--       'message', 'Trip not found'
+--     );
+--   end if;
+
+--   if not v_trip.active then
+--     return jsonb_build_object(
+--       'success', false,
+--       'message', 'Trip is not active'
+--     );
+--   end if;
+
+--   -- get passenger wallet balance
+--   select w.balance into v_wallet_balance
+--   from wallets w
+--   join users u on u.wallet_id = w.wallet_id  -- adjust join to match your schema
+--   where u.user_id = v_user_id;
+
+--   return jsonb_build_object(
+--     'success', true,
+--     'message', 'Confirm boarding',
+--     'fare', v_fare,
+--     'balance', coalesce(v_wallet_balance, 0),
+--     'trip_id', v_trip.trip_id,
+--     'bus_id', v_trip.bus_id
+--   );
+
+-- end;
+-- $$;
+
+
+
+
+
+
+-- PROCESS: deducts fare and records boarding
+-- create or replace function public.sp_process_passenger_qr_scan(
+--   p_trip_id integer,
+--   p_board_lat double precision default null,
+--   p_board_lng double precision default null
+-- )
+-- returns jsonb
+-- language plpgsql
+-- as $$
+-- declare
+--   v_user_id integer;
+--   v_wallet_id integer;
+--   v_wallet_balance numeric;
+--   v_fare numeric := 12.00; -- same flat fare
+--   v_history_id bigint;
+-- begin
+
+--   v_user_id := current_passenger_id();
+
+--   if v_user_id is null then
+--     return jsonb_build_object(
+--       'success', false,
+--       'message', 'Not authenticated'
+--     );
+--   end if;
+
+--   -- check trip exists and is active
+--   if not exists (
+--     select 1 from trips where trip_id = p_trip_id and active = true
+--   ) then
+--     return jsonb_build_object(
+--       'success', false,
+--       'message', 'Trip not found or inactive'
+--     );
+--   end if;
+
+--   -- check already boarded on this trip
+--   if exists (
+--     select 1 from trips_history
+--     where user_id = v_user_id
+--       and trip_id = p_trip_id
+--       and status = 'boarded'
+--   ) then
+--     return jsonb_build_object(
+--       'success', false,
+--       'message', 'Already boarded on this trip'
+--     );
+--   end if;
+
+--   -- get wallet
+--   select u.wallet_id, w.balance
+--   into v_wallet_id, v_wallet_balance
+--   from users u
+--   join wallets w on w.wallet_id = u.wallet_id  -- adjust to your schema
+--   where u.user_id = v_user_id;
+
+--   if v_wallet_balance is null or v_wallet_balance < v_fare then
+--     return jsonb_build_object(
+--       'success', false,
+--       'message', 'Insufficient balance'
+--     );
+--   end if;
+
+--   -- deduct fare
+--   update wallets
+--   set balance = balance - v_fare
+--   where wallet_id = v_wallet_id;
+
+--   -- record boarding
+--   insert into trips_history (
+--     user_id, trip_id, fare_charged,
+--     boarded_at, status,
+--     board_lat, board_lng, payment_method
+--   )
+--   values (
+--     v_user_id, p_trip_id, v_fare,
+--     now(), 'boarded',
+--     p_board_lat, p_board_lng, 'wallet'
+--   )
+--   returning history_id into v_history_id;
+
+--   -- increment passenger count
+--   update trips
+--   set passenger_count = coalesce(passenger_count, 0) + 1
+--   where trip_id = p_trip_id;
+
+--   return jsonb_build_object(
+--     'success', true,
+--     'message', 'Boarded successfully',
+--     'fare', v_fare,
+--     'balance', v_wallet_balance - v_fare,
+--     'history_id', v_history_id
+--   );
+
+-- end;
+-- $$;
+
+
+
+
+
+-- create or replace function public.sp_alight_passenger(
+--   p_history_id bigint
+-- )
+-- returns jsonb
+-- language plpgsql
+-- as $$
+-- declare
+--   v_user_id integer;
+--   v_history record;
+-- begin
+
+--   v_user_id := current_passenger_id();
+
+--   if v_user_id is null then
+--     return jsonb_build_object('success', false, 'message', 'Not authenticated');
+--   end if;
+
+--   select * into v_history
+--   from trips_history
+--   where history_id = p_history_id
+--     and user_id = v_user_id
+--     and status = 'boarded';
+
+--   if not found then
+--     return jsonb_build_object('success', false, 'message', 'Active boarding not found');
+--   end if;
+
+--   -- mark alighted
+--   update trips_history
+--   set
+--     alighted_at = now(),
+--     status      = 'completed'
+--   where history_id = p_history_id;
+
+--   -- decrement passenger count
+--   update trips
+--   set passenger_count = greatest(coalesce(passenger_count, 1) - 1, 0)
+--   where trip_id = v_history.trip_id;
+
+--   return jsonb_build_object(
+--     'success',    true,
+--     'message',    'Alighted successfully',
+--     'history_id', p_history_id,
+--     'trip_id',    v_history.trip_id
+--   );
+
+-- end;
+-- $$;

@@ -1,172 +1,222 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
+import 'package:rider_app/core/localization/localization_ext.dart';
+import 'package:rider_app/cubit/trip/trip_cubit.dart';
+import 'package:rider_app/cubit/trip/trip_state.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rider_app/core/ui_constants.dart';
 import 'package:rider_app/models/trip_history_model.dart';
 
-class TripDetailScreen extends StatelessWidget {
-  const TripDetailScreen({super.key, required this.trip});
+class TripDetailScreen extends StatefulWidget {
+  const TripDetailScreen({super.key, required this.tripId, TripHistoryModel? trip});
 
-  final TripHistoryModel trip;
+
+  final int tripId;
+
+  @override
+  State<TripDetailScreen> createState() => _TripDetailScreenState();
+}
+
+class _TripDetailScreenState extends State<TripDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    // 🔥 load through cubit (NOT Supabase, NOT setState)
+    context.read<TripCubit>().getTripById(widget.tripId);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      backgroundColor: colors.surface,
-      appBar: AppBar(
-        backgroundColor: colors.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.r),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Trip Details',
-          style: textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Bus badge ──
-            Center(
-              child: Container(
-                width: 72.r,
-                height: 72.r,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.10),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.directions_bus_rounded,
-                  size: 34.r,
-                  color: colors.primary,
-                ),
+    return BlocBuilder<TripCubit, TripState>(
+      builder: (context, state) {
+        final t = state.selectedTrip;
+
+        // 🔥 loading / null state
+        if (state.isLoading || t == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        return Scaffold(
+          backgroundColor: colors.surface,
+          appBar: AppBar(
+            backgroundColor: colors.surface,
+            elevation: 0,
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.r),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+                context.l.tripDetailsTitle,
+              style: textTheme.titleMedium!.copyWith(
+                fontWeight: FontWeight.w700,
               ),
             ),
-
-            SizedBox(height: 12.h),
-
-            Center(
-              child: Text(
-                trip.displayTitle,
-                style: textTheme.titleLarge!.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colors.onSurface,
-                ),
-              ),
-            ),
-
-            SizedBox(height: 4.h),
-
-            Center(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: trip.isCompleted
-                      ? AppColors.success.withValues(alpha: 0.12)
-                      : colors.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  trip.isCompleted ? 'Completed' : 'In Progress',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: trip.isCompleted ? AppColors.success : colors.primary,
-                  ),
-                ),
-              ),
-            ),
-
-            SizedBox(height: 28.h),
-
-            // ── Details card ──
-            _SectionCard(
+          ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(20.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _DetailRow(
-                  icon: Icons.attach_money_rounded,
-                  label: 'Fare Charged',
-                  value: 'EGP ${trip.fareCharged.toStringAsFixed(2)}',
-                  valueColor: colors.onSurface,
-                  bold: true,
+
+                Center(
+                  child: Container(
+                    width: 72.r,
+                    height: 72.r,
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.10),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.directions_bus_rounded,
+                      size: 34.r,
+                      color: colors.primary,
+                    ),
+                  ),
                 ),
-                _Divider(),
-                _DetailRow(
-                  icon: Icons.login_rounded,
-                  label: 'Boarded At',
-                  value: _formatDateTime(trip.boardedAt),
+
+                SizedBox(height: 12.h),
+
+                Center(
+                  child: Text(
+                    t.displayTitle,
+                    style: textTheme.titleLarge!.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
-                if (trip.alightedAt != null) ...[
-                  _Divider(),
-                  _DetailRow(
-                    icon: Icons.logout_rounded,
-                    label: 'Alighted At',
-                    value: _formatDateTime(trip.alightedAt!),
+
+                SizedBox(height: 4.h),
+
+                Center(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: t.isCompleted
+                          ? AppColors.success.withValues(alpha: 0.12)
+                          : colors.primary.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                   child: Text(
+  t.isCompleted
+      ? context.l.tripStatusCompleted
+      : context.l.tripStatusInProgress,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: t.isCompleted
+                            ? AppColors.success
+                            : colors.primary,
+                      ),
+                    ),
                   ),
-                ],
-                if (trip.duration != null) ...[
-                  _Divider(),
-                  _DetailRow(
-                    icon: Icons.timer_outlined,
-                    label: 'Duration',
-                    value: _formatDuration(trip.duration!),
-                  ),
-                ],
-                if (trip.distanceKm != null) ...[
-                  _Divider(),
-                  _DetailRow(
-                    icon: Icons.straighten_rounded,
-                    label: 'Distance',
-                    value: '${trip.distanceKm!.toStringAsFixed(2)} km',
-                  ),
-                ],
+                ),
+
+                SizedBox(height: 28.h),
+
+                _SectionCard(
+                  children: [
+                    _DetailRow(
+                      icon: Icons.attach_money_rounded,
+                      label: context.l.tripFareCharged,
+                      value: 'EGP ${t.fareCharged.toStringAsFixed(2)}',
+                      bold: true,
+                    ),
+                    _Divider(),
+                    _DetailRow(
+                      icon: Icons.login_rounded,
+                      label: context.l.tripBoardedAt,
+                      value: _formatDateTime(t.boardedAt, context),
+                    ),
+                    if (t.alightedAt != null) ...[
+                      _Divider(),
+                      _DetailRow(
+                        icon: Icons.logout_rounded,
+                        label: context.l.tripAlightedAt,
+                        value: _formatDateTime(t.alightedAt!,context),
+                      ),
+                    ],
+                    if (t.duration != null) ...[
+                      _Divider(),
+                      _DetailRow(
+                        icon: Icons.timer_outlined,
+                        label: context.l.tripDuration,
+                        value: _formatDuration(t.duration!, context),
+                      ),
+                    ],
+                    if (t.distanceKm != null) ...[
+                      _Divider(),
+                      _DetailRow(
+                        icon: Icons.straighten_rounded,
+                        label: context.l.tripDistance,
+                        value: '${t.distanceKm!.toStringAsFixed(2)} km',
+                      ),
+                    ],
+                  ],
+                ),
+
+                SizedBox(height: 16.h),
+
+                _SectionCard(
+                  children: [
+                    _DetailRow(
+                      icon: Icons.confirmation_number_outlined,
+                      label: context.l.tripId,
+                      value: '#${t.tripId}',
+                    ),
+                    _Divider(),
+                    _DetailRow(
+                      icon: Icons.credit_card_rounded,
+                      label: context.l.tripCardId,
+                      value: '#${t.cardId}',
+                    ),
+                  ],
+                ),
               ],
             ),
-
-            SizedBox(height: 16.h),
-
-            // ── Trip ID card ──
-            _SectionCard(
-              children: [
-                _DetailRow(
-                  icon: Icons.confirmation_number_outlined,
-                  label: 'Trip ID',
-                  value: '#${trip.tripId}',
-                ),
-                _Divider(),
-                _DetailRow(
-                  icon: Icons.credit_card_rounded,
-                  label: 'Card ID',
-                  value: '#${trip.cardId}',
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  String _formatDateTime(DateTime dt) {
-    final local = dt.toLocal();
-    final h = local.hour.toString().padLeft(2, '0');
-    final m = local.minute.toString().padLeft(2, '0');
-    final day = local.day.toString().padLeft(2, '0');
-    final month = local.month.toString().padLeft(2, '0');
-    return '$h:$m — $day/$month/${local.year}';
-  }
+  String _formatDateTime(DateTime dt, BuildContext context) {
+  final locale = Localizations.localeOf(context).toString();
+  final local = dt.toLocal();
 
-  String _formatDuration(Duration d) {
-    if (d.inHours > 0) return '${d.inHours}h ${d.inMinutes.remainder(60)}m';
-    return '${d.inMinutes}m';
-  }
+  return DateFormat.yMMMd(locale).add_Hm().format(local);
 }
 
+
+  String _formatDuration(Duration d, BuildContext context) {
+  final hours = d.inHours;
+  final minutes = d.inMinutes.remainder(60);
+
+  final locale = Localizations.localeOf(context).languageCode;
+
+  if (locale == 'ar') {
+    if (hours > 0) {
+      return '$hours س $minutes د';
+    }
+    return '$minutes د';
+  }
+
+  if (hours > 0) {
+    return '${hours}h ${minutes}m';
+  }
+  return '${minutes}m';
+}
+}
 // ── Section Card ─────────────────────────────────────────────────────────────
 
 class _SectionCard extends StatelessWidget {

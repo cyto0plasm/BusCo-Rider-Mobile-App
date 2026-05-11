@@ -1,46 +1,295 @@
 {
   "@@locale": "ar",
+
+
   "appName": "باصكو",
-  "welcomeBack": "مرحباً بعودتك",
-  "signInSubtitle": "سجّل دخولك للمتابعة",
-  "accountLogin": "تسجيل الدخول",
-  "credentialsSubtitle": "أدخل بياناتك أدناه",
-  "email": "البريد الإلكتروني",
-  "password": "كلمة المرور",
-  "forgotPassword": "نسيت كلمة المرور؟",
-  "emailRequired": "البريد الإلكتروني مطلوب",
-  "emailInvalid": "أدخل بريداً إلكترونياً صحيحاً",
-  "passwordRequired": "كلمة المرور مطلوبة",
-  "passwordTooShort": "يجب أن تكون 6 أحرف على الأقل",
-  "signIn": "تسجيل الدخول",
-  "newToApp": "جديد على باصكو رايدر؟",
-  "createAccount": "إنشاء حساب",
-  "loggedIn": "تم تسجيل الدخول بنجاح",
-  "welcomeUser": "أهلاً بعودتك، {name}!",
-  "fullName": "الاسم الكامل",
-  "phoneNumber": "رقم الهاتف",
-  "confirmPassword": "تأكيد كلمة المرور",
-  "nameRequired": "الاسم مطلوب",
-  "nameTooShort": "يجب أن يكون الاسم 3 أحرف على الأقل",
-  "phoneRequired": "رقم الهاتف مطلوب",
-  "phoneInvalid": "أدخل رقم هاتف صحيح",
-  "passwordTooShortLong": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
-  "confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
-  "passwordsDoNotMatch": "كلمات المرور غير متطابقة",
-  "yourDetails": "بياناتك",
-  "fillFieldsBelow": "أدخل البيانات في الحقول أدناه",
-  "createAccountButton": "إنشاء الحساب",
-  "alreadyHaveAccount": "لديك حساب بالفعل؟",
-  "signInLink": "تسجيل الدخول",
-  "joinSubtitle": "انضم إلى باصكو وابدأ رحلتك",
 
 
-  "resetPassword": "إعادة تعيين كلمة المرور",
-"resetPasswordSubtitle": "سنرسل رابط إعادة التعيين إلى بريدك",
-"forgotYourPassword": "نسيت كلمة المرور؟",
-"resetPasswordCaption": "أدخل البريد الإلكتروني المرتبط بحسابك وسنرسل لك رابط إعادة التعيين.",
-"resetLinkSent": "تم إرسال الرابط! تحقق من بريدك الوارد.",
-"sendResetLink": "إرسال رابط إعادة التعيين",
-"backToSignIn": "العودة لتسجيل الدخول",
-"rememberPassword": "تتذكر كلمة المرور؟"
+  "authWelcomeBack": "مرحباً بعودتك",
+  "authSignInSubtitle": "سجّل دخولك للمتابعة",
+  "authAccountLogin": "تسجيل الدخول",
+  "authCredentialsSubtitle": "أدخل بياناتك أدناه",
+
+  "authEmail": "البريد الإلكتروني",
+  "authPassword": "كلمة المرور",
+
+  "authForgotPassword": "نسيت كلمة المرور؟",
+
+  "authEmailRequired": "البريد الإلكتروني مطلوب",
+  "authEmailInvalid": "أدخل بريداً إلكترونياً صحيحاً",
+
+  "authPasswordRequired": "كلمة المرور مطلوبة",
+  "authPasswordTooShort": "يجب أن تكون 6 أحرف على الأقل",
+
+  "authSignIn": "تسجيل الدخول",
+
+  "authNewToApp": "جديد على باصكو رايدر؟",
+  "authCreateAccount": "إنشاء حساب",
+
+  "authLoggedIn": "تم تسجيل الدخول بنجاح",
+
+  "authWelcomeUser": "أهلاً بعودتك، {name}!",
+  "@authWelcomeUser": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+
+
+  "authFullName": "الاسم الكامل",
+  "authPhoneNumber": "رقم الهاتف",
+  "authConfirmPassword": "تأكيد كلمة المرور",
+
+  "authNameRequired": "الاسم مطلوب",
+  "authNameTooShort": "يجب أن يكون الاسم 3 أحرف على الأقل",
+
+  "authPhoneRequired": "رقم الهاتف مطلوب",
+  "authPhoneInvalid": "أدخل رقم هاتف صحيح",
+
+  "authPasswordTooShortLong":
+      "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+
+  "authConfirmPasswordRequired":
+      "يرجى تأكيد كلمة المرور",
+
+  "authPasswordsDoNotMatch":
+      "كلمات المرور غير متطابقة",
+
+  "authYourDetails": "بياناتك",
+
+  "authFillFieldsBelow":
+      "أدخل البيانات في الحقول أدناه",
+
+  "authCreateAccountButton": "إنشاء الحساب",
+
+  "authAlreadyHaveAccount": "لديك حساب بالفعل؟",
+
+  "authSignInLink": "تسجيل الدخول",
+
+  "authJoinSubtitle":
+      "انضم إلى باصكو وابدأ رحلتك",
+
+
+  "authResetPassword": "إعادة تعيين كلمة المرور",
+
+  "authResetPasswordSubtitle":
+      "سنرسل رابط إعادة التعيين إلى بريدك",
+
+  "authForgotYourPassword":
+      "نسيت كلمة المرور؟",
+
+  "authResetPasswordCaption":
+      "أدخل البريد الإلكتروني المرتبط بحسابك وسنرسل لك رابط إعادة التعيين.",
+
+  "authResetLinkSent":
+      "تم إرسال الرابط! تحقق من بريدك الوارد.",
+
+  "authSendResetLink":
+      "إرسال رابط إعادة التعيين",
+
+  "authBackToSignIn":
+      "العودة لتسجيل الدخول",
+
+  "authRememberPassword":
+      "تتذكر كلمة المرور؟",
+
+
+      "navHome": "الرئيسية",
+"navWallet": "المحفظة",
+"navTrips": "الرحلات",
+"navProfile": "الملف الشخصي",
+"navScan": "مسح",
+
+
+"homeGreetingMorning": "صباح الخير،",
+"homeGreetingAfternoon": "مساء الخير،",
+"homeGreetingEvening": "مساء الخير،",
+
+"homeWhereAreYou": "أين أنت؟",
+"homeNearbyStops": "المواقف القريبة",
+
+"locationDetecting": "جاري تحديد موقعك…",
+"locationUnavailable": "الموقع غير متاح",
+
+"homeLookingForStops": "جارٍ البحث عن مواقف قريبة…",
+
+"busNow": "الآن",
+
+
+  "walletBalance": "رصيد المحفظة",
+  "walletNoWalletLinked": "لا توجد محفظة مرتبطة",
+  "walletTopUp": "شحن",
+
+    "tripsToday": "رحلات اليوم",
+  "tripsSeeAll": "عرض الكل",
+  "tripsNoTripsToday": "لا توجد رحلات اليوم حتى الآن.",
+
+   "favBusTitle": "الحافلة المفضلة",
+  "favBusNone": "لم يتم تحديد حافلة مفضلة",
+
+   "profileTitle": "الملف الشخصي",
+
+  "profileSettings": "الإعدادات",
+
+  "profileAccountInfo": "معلومات الحساب",
+  "profileFullName": "الاسم الكامل",
+  "profileEmail": "البريد الإلكتروني",
+  "profilePhone": "رقم الهاتف",
+
+  "profileTransitCard": "بطاقة النقل",
+  "profileNoCard": "لا توجد بطاقة مضافة",
+  "profileIssued": "تم الإصدار {date}",
+
+  "profileWallet": "المحفظة",
+  "profileBalance": "الرصيد",
+
+  "profileBlocked": "موقوفة",
+  "profileActive": "نشطة",
+
+  "profileEdit": "تعديل {field}",
+
+  "profileSaveChanges": "حفظ التغييرات",
+
+  "profileTakePhoto": "التقاط صورة",
+  "profileChooseGallery": "اختيار من المعرض",
+
+   "tripHistoryTitle": "سجل الرحلات",
+
+  "tripAllLoaded": "تم تحميل جميع الرحلات",
+
+  "tripToday": "اليوم",
+  "tripYesterday": "أمس",
+
+  "tripDone": "مكتملة",
+  "tripActive": "نشطة",
+
+  "tripNoTrips": "لا توجد رحلات بعد",
+  "tripNoTripsSubtitle": "سيظهر سجل رحلاتك هنا",
+
+   "notificationsTitle": "الإشعارات",
+  "notificationsClearAll": "مسح الكل",
+
+  "notificationsToday": "اليوم",
+  "notificationsEarlier": "الأقدم",
+
+  "notificationsJustNow": "الآن",
+  "notificationsMinutesAgo": "منذ {count} دقيقة",
+  "notificationsHoursAgo": "منذ {count} ساعة",
+  "notificationsDaysAgo": "منذ {count} يوم",
+
+  "notificationsEmptyTitle": "لا يوجد جديد",
+  "notificationsEmptySubtitle": "لا توجد إشعارات حالياً",
+
+
+   "wallet": "المحفظة",
+  "recentTrips": "الرحلات الأخيرة",
+  "transactionsCount": "{count} معاملة",
+  "@transactionsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+
+  "availableBalance": "الرصيد المتاح",
+  "spentThisMonth": "المصروف هذا الشهر",
+  "tripsThisMonth": "الرحلات هذا الشهر",
+  "tripSingular": "رحلة",
+  "tripPlural": "رحلات",
+
+  "topUp": "شحن الرصيد",
+
+  "tripNumber": "الرحلة #{id}",
+  "@tripNumber": {
+    "placeholders": {
+      "id": {}
+    }
+  },
+
+  "done": "مكتملة",
+  "active": "نشطة",
+
+  "noTripsYet": "لا توجد رحلات بعد",
+  "fareHistoryEmpty": "سجل المدفوعات سيظهر هنا",
+
+  "somethingWentWrong": "حدث خطأ ما",
+  "tryAgain": "حاول مرة أخرى",
+
+  "refresh": "تحديث",
+
+
+   "tripTotalTrips": "إجمالي الرحلات",
+  "tripCompleted": "مكتملة",
+  "tripTotalSpent": "إجمالي المصروفات",
+  "tripThisPeriod": "خلال هذه الفترة",
+  "km": "كم",
+
+
+  "walletTopUpTitle": "شحن المحفظة",
+  "walletCurrentBalance": "الرصيد الحالي",
+  "walletQuickAmounts": "مبالغ سريعة",
+  "walletEnterAmount": "أدخل المبلغ",
+  "walletPayWith": "الدفع بواسطة",
+
+  "walletCardTitle": "بطاقة ائتمان / خصم",
+  "walletCardSubtitle": "فيزا، ماستركارد عبر Paymob",
+
+  "walletFawryTitle": "فوري",
+  "walletFawrySubtitle": "ادفع في أي منفذ فوري",
+
+  "walletSecureNote": "مدفوعات آمنة عبر Paymob",
+
+  "walletSelectAmount": "اختر مبلغ",
+  "walletAmountHint": "0.00",
+  "currencyPrefix": "ج.م",
+
+  "walletPayAmount": "ادفع {amount} ج.م",
+
+  "tripDetailsTitle": "تفاصيل الرحلة",
+"tripStatusCompleted": "مكتملة",
+"tripStatusInProgress": "جارية",
+
+"tripFareCharged": "الأجرة",
+"tripBoardedAt": "وقت الصعود",
+"tripAlightedAt": "وقت النزول",
+"tripDuration": "المدة",
+"tripDistance": "المسافة",
+
+"tripId": "رقم الرحلة",
+"tripCardId": "رقم البطاقة",
+
+
+ "settings": "الإعدادات",
+  "preferences": "التفضيلات",
+  "profile": "الملف الشخصي",
+  "profile_subtitle": "الاسم والبريد والصورة",
+  "language": "اللغة",
+  "appearance": "المظهر",
+  "notifications": "الإشعارات",
+  "font_size": "حجم الخط",
+  "account": "الحساب",
+  "reset_password": "إعادة تعيين كلمة المرور",
+  "change_email": "تغيير البريد الإلكتروني",
+  "sign_out": "تسجيل الخروج",
+  "delete_account": "حذف الحساب",
+  "legal": "قانوني",
+  "privacy_policy": "سياسة الخصوصية",
+  "terms_of_service": "شروط الاستخدام",
+  "sign_out_title": "تسجيل الخروج",
+  "sign_out_message": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+  "delete_account_title": "حذف الحساب",
+  "delete_account_message": "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم حذف جميع بياناتك.",
+  "cancel": "إلغاء",
+  "apply": "تطبيق",
+  "text_size": "حجم النص",
+  "text_size_desc": "تحكم في شكل النص داخل التطبيق",
+  "preview_title": "عنوان تجريبي",
+  "preview_desc": "هذا شكل النص داخل التطبيق.",
+  "quick_amounts": "المبالغ السريعة",
+  "enter_amount": "أو أدخل مبلغ",
+  "pay_with": "الدفع بواسطة",
+  "credit_card": "بطاقة ائتمان / خصم",
+  "fawry": "فوري",
+  "secured_by": "مؤمن بواسطة Paymob",
+  "select_amount": "اختر مبلغ"
+
 }

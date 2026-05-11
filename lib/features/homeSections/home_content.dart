@@ -31,22 +31,27 @@ class _HomeContentState extends State<HomeContent> {
   Future<void> _loadAll() async {
     if (!mounted) return;
 
-    await context.read<LocationCubit>().loadLocation();
+    // 1. Start loading location, but DON'T 'await' it here.
+    // This allows the profile and trips to load in parallel 
+    // and the UI to render immediately.
+    context.read<LocationCubit>().loadLocation();
 
+    // 2. Load Profile
     final profileCubit = context.read<ProfileCubit>();
     await profileCubit.loadProfile();
 
     if (!mounted) return;
     final passenger = profileCubit.state.user;
 
-    await context.read<TripCubit>().loadTodaysTrips(passenger);
-
-    if (!mounted) return;
-    if (passenger.idBusPreferred != null) {
-      await context
-          .read<BusCubit>()
-          .loadPreferredBus(passenger.idBusPreferred!);
-    }
+    // 3. Load other data that depends on the passenger
+    await Future.wait([
+      context.read<TripCubit>().loadAllTrips(
+        passenger,
+        limit: 10,
+      ),
+      if (passenger.idBusPreferred != null)
+        context.read<BusCubit>().loadPreferredBus(passenger.idBusPreferred!),
+    ]);
   }
 
   @override

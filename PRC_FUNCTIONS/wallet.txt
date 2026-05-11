@@ -28,3 +28,68 @@ begin
   end if;
 end;
 $$;
+
+
+create or replace function public.get_passenger_wallet(
+  p_limit integer default 20,
+  p_offset integer default 0
+)
+returns jsonb
+language plpgsql
+security definer
+as $$
+declare
+  v_user_id integer;
+  v_wallet record;
+begin
+
+  v_user_id := current_passenger_id();
+
+  if v_user_id is null then
+    return jsonb_build_object(
+      'success', false,
+      'message', 'Not authenticated'
+    );
+  end if;
+
+  select w.*
+  into v_wallet
+  from wallets w
+  where w.user_id = v_user_id
+  limit 1;
+
+  if v_wallet is null then
+    return jsonb_build_object(
+      'success', false,
+      'message', 'Wallet not found'
+    );
+  end if;
+
+  return jsonb_build_object(
+    'success', true,
+    'wallet_id', v_wallet.wallet_id,
+    'balance', v_wallet.balance,
+    'currency', v_wallet.currency,
+
+    -- IMPORTANT: apply slicing properly
+    'transactions', (
+      select coalesce(
+        jsonb_agg(t),
+        '[]'::jsonb
+      )
+      from (
+        select *
+        from jsonb_array_elements(
+          coalesce(v_wallet.summary_transactions_last, '[]'::jsonb)
+        )
+        offset p_offset
+        limit p_limit
+      ) t
+    ),
+
+    'recharges', coalesce(v_wallet.summary_recharge_last, '[]'::jsonb),
+    'last_updated', v_wallet.last_updated
+  );
+
+end;
+$$;

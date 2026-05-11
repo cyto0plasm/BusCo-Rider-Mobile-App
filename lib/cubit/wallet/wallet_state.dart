@@ -1,23 +1,28 @@
-class WalletState {
-  final bool isLoading;
-  final String? errorMessage;
-  final String? successMessage;
+import 'package:rider_app/repositories/wallet_repo.dart';
 
-  const WalletState({
-    this.isLoading = false,
-    this.errorMessage,
-    this.successMessage,
-  });
+sealed class WalletState {
+  const WalletState();
+}
 
-  WalletState copyWith({
-    bool? isLoading,
-    String? errorMessage,
-    String? successMessage,
-    bool clearError = false,
-    bool clearSuccess = false,
-  }) => WalletState(
-    isLoading:      isLoading      ?? this.isLoading,
-    errorMessage:   clearError  ? null : (errorMessage  ?? this.errorMessage),
-    successMessage: clearSuccess ? null : (successMessage ?? this.successMessage),
-  );
+class WalletIdle extends WalletState {
+  const WalletIdle();
+}
+
+class WalletLoading extends WalletState {
+  const WalletLoading();
+}
+
+class WalletLoaded extends WalletState {
+  final WalletData data;
+  const WalletLoaded(this.data);
+}
+
+class WalletSuccess extends WalletState {
+  final String message;
+  const WalletSuccess(this.message);
+}
+
+class WalletError extends WalletState {
+  final String message;
+  const WalletError(this.message);
 }

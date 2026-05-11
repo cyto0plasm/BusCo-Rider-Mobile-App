@@ -54,4 +54,18 @@ class BusService {
       throw BusException(e.message);
     }
   }
+  Future<List<Map<String, dynamic>>> getNearbyStations(double lat, double lng) async {
+    try {
+      final List<dynamic> response = await _db.rpc(
+        'get_nearby_stations', // This must match the name in Supabase SQL editor
+        params: {
+          'user_lat': lat,
+          'user_lng': lng,
+        },
+      );
+      return List<Map<String, dynamic>>.from(response);
+    } catch (e) {
+      throw Exception('Supabase RPC Error: $e');
+    }
+  }
 }

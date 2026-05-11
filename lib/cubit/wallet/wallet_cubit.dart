@@ -1,27 +1,34 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/cubit/main/loader_cubit.dart';
-import 'package:rider_app/cubit/wallet/wallet_state.dart';
 import 'package:rider_app/repositories/wallet_repo.dart';
-
-export 'wallet_state.dart';
+import 'wallet_state.dart';
 
 class WalletCubit extends Cubit<WalletState> {
-  final WalletRepository _repo;
-  final LoaderCubit _loader;
+  WalletCubit(this._repo, LoaderCubit loaderCubit) : super(const WalletIdle());
 
-  WalletCubit(this._repo, this._loader) : super(const WalletState());
+  final WalletRepository _repo;
+
+  Future<void> load() async {
+    emit(const WalletLoading());
+    try {
+      final data = await _repo.getWallet();
+      emit(WalletLoaded(data));
+    } catch (e) {
+      emit(WalletError(e.toString()));
+    }
+  }
+
+  void refresh() => load();
 
   Future<void> topUp(String profileId, double amount) async {
-    _loader.show();
+    emit(const WalletLoading());
     try {
       await _repo.topUp(profileId, amount);
-      emit(state.copyWith(successMessage: 'Balance updated'));
+      emit(const WalletSuccess('Balance updated'));
+      // reload so balance reflects the top-up
+      await load();
     } catch (e) {
-      debugPrint('❌ topUp error: $e');
-      emit(state.copyWith(errorMessage: 'Top-up failed'));
-    } finally {
-      _loader.hide();
+      emit(WalletError(e.toString()));
     }
   }
 }

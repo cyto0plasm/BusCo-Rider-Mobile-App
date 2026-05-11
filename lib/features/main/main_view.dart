@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/cubit/main/nav_cubit.dart';
 import 'package:rider_app/features/home_tab.dart';
 import 'package:rider_app/features/profile/profile_tab.dart';
-import 'package:rider_app/features/tickets_tab.dart';
 import 'package:rider_app/features/trips_tab.dart';
 import 'package:rider_app/features/main/bottom_nav_bar.dart';
+import 'package:rider_app/features/wallet/wallet_tab.dart';
 
 class MainView extends StatefulWidget {
   const MainView({super.key});
@@ -19,21 +19,17 @@ class _MainViewState extends State<MainView> {
 
   Future<bool> _onWillPop() async {
     final now = DateTime.now();
-
     if (_lastBackPress == null ||
         now.difference(_lastBackPress!) > const Duration(seconds: 2)) {
       _lastBackPress = now;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Press back again to exit"),
+          content: Text('Press back again to exit'),
           duration: Duration(seconds: 2),
         ),
       );
-
       return false;
     }
-
     return true;
   }
 
@@ -41,8 +37,8 @@ class _MainViewState extends State<MainView> {
     switch (tab) {
       case NavTab.home:
         return const HomeTab();
-      case NavTab.tickets:
-        return const Ticketstab();
+      case NavTab.wallet:          // 👈 was tickets
+        return const WalletTab();
       case NavTab.trips:
         return const TripsTab();
       case NavTab.profile:
@@ -56,21 +52,17 @@ class _MainViewState extends State<MainView> {
       canPop: false,
       onPopInvoked: (didPop) async {
         if (didPop) return;
-
         final shouldExit = await _onWillPop();
-        if (shouldExit) {
-          Navigator.of(context).pop();
-        }
+        if (shouldExit && mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-        extendBody: true,
+        extendBody: false,        // 👈 was true — this was causing the hit-test bug
+         resizeToAvoidBottomInset: false,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-
         body: BlocBuilder<NavCubit, NavTab>(
           builder: (context, tab) => _buildTab(tab),
         ),
-
-      bottomNavigationBar: const AppBottomNavBar(),
+        bottomNavigationBar: const AppBottomNavBar(),
       ),
     );
   }

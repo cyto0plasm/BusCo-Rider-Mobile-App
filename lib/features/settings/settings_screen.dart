@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/core/helpers/routing_extensions.dart';
+import 'package:rider_app/core/localization/localization_ext.dart';
 import 'package:rider_app/core/ui_constants.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
 import 'package:rider_app/cubit/main/text_scale_cubit.dart';
@@ -26,7 +27,7 @@ class SettingsScreen extends StatelessWidget {
           icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: cs.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text('Settings', style: AppTextStyles.pageTitle(context)),
+        title: Text(context.l.settings, style: AppTextStyles.pageTitle(context)),
       ),
       body: ListView(
         padding: EdgeInsets.zero,
@@ -34,37 +35,37 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
 
     // ─── Preferences ─────────────────────────────────────
-          _SectionHeader(label: 'Preferences'),
+          _SectionHeader(label: context.l.preferences),
           _ListGroup(
             children: [
               // User info tile
               _SettingsTile(
                 icon: Icons.person_outline_rounded,
-                label: 'Profile',
-                subtitle: 'Name, email & avatar',
+              label: context.l.profile,
+subtitle: context.l.profile_subtitle,
                 onTap: () {
                  context.pop();
                 },
               ),
               _SettingsTile(
                 icon: Icons.language_rounded,
-                label: 'Language',
+               label: context.l.language,
+
                 trailing: const LangSwitcher(),
               ),
               _SettingsTile(
                 icon: Icons.contrast_rounded,
-                label: 'Appearance',
+label: context.l.appearance,
                 trailing: const ThemeSwitcher(),
               ),
               _SettingsTile(
                 icon: Icons.notifications_none_rounded,
-                label: 'Notifications',
+label: context.l.notifications,
                 trailing: _NotificationToggle(),
               ),
               _SettingsTile(
                 icon: Icons.text_fields_rounded,
-                label: 'Font Size',
-                onTap: () {
+label: context.l.font_size,                onTap: () {
   _showTextSizeDialog(context);
 },
                 isLast: true,
@@ -76,33 +77,35 @@ class SettingsScreen extends StatelessWidget {
 
           const SizedBox(height: 24),
           // ─── Account ─────────────────────────────────────────
-          _SectionHeader(label: 'Account'),
+          _SectionHeader(label: context.l.account),
           _ListGroup(
             children: [
               _SettingsTile(
                 icon: Icons.lock_outline_rounded,
-                label: 'Reset Password',
+label: context.l.reset_password,
                 onTap: () {
                   // TODO: navigate to reset password
                 },
               ),
               _SettingsTile(
                 icon: Icons.email_outlined,
-                label: 'Change Email',
+label: context.l.change_email,
                 onTap: () {
                   // TODO: navigate to change email
                 },
               ),
               _SettingsTile(
                 icon: Icons.logout_rounded,
-                label: 'Sign Out',
+label: context.l.sign_out,
                 labelColor: AppColors.warning,
                 iconColor: AppColors.warning,
                 onTap: () => _showConfirmDialog(
                   context,
-                  title: 'Sign Out',
-                  message: 'Are you sure you want to sign out?',
-                  confirmLabel: 'Sign Out',
+                  title: context.l.sign_out_title,
+
+                 message: context.l.sign_out_message,
+
+                  confirmLabel: context.l.sign_out,
                   confirmColor: AppColors.warning,
                   onConfirm: () {
                     // TODO: dispatch sign out
@@ -120,15 +123,15 @@ class SettingsScreen extends StatelessWidget {
             children: [
               _SettingsTile(
                 icon: Icons.delete_outline_rounded,
-                label: 'Delete Account',
+                label: context.l.delete_account,
                 labelColor: AppColors.danger,
                 iconColor: AppColors.danger,
                 onTap: () => _showConfirmDialog(
                   context,
-                  title: 'Delete Account',
-                  message:
-                      'This is permanent and cannot be undone. All your data will be deleted.',
-                  confirmLabel: 'Delete',
+                  title: context.l.delete_account,
+                  message: context.l.delete_account_message,
+
+                  confirmLabel: context.l.delete_account,
                   confirmColor: AppColors.danger,
                   onConfirm: () {
                     // TODO: dispatch delete account
@@ -143,7 +146,7 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 24),
 
           // ─── Legal ───────────────────────────────────────────
-          _SectionHeader(label: 'Legal'),
+          _SectionHeader(label: context.l.legal),
           _ListGroup(
             children: [
               _SettingsTile(
@@ -294,7 +297,7 @@ void _showTextSizeDialog(BuildContext context) {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text("Cancel"),
+                        child: Text(context.l.cancel),
                       ),
                     ),
                     const SizedBox(width: 12),

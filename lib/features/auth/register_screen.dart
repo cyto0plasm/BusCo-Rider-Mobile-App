@@ -97,8 +97,8 @@ class _RegisterScreenState extends State<RegisterScreen>
               child: AuthScreenShell(
                 showBackButton: true,
                 topContent: AuthHeadline(
-                  title:    context.l.createAccount,
-                  subtitle: context.l.joinSubtitle,
+                  title:    context.l.authCreateAccount,
+                  subtitle: context.l.authJoinSubtitle,
                 ),
                 card: AuthCard(
                   topPadding: 32,
@@ -107,10 +107,10 @@ class _RegisterScreenState extends State<RegisterScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.l.yourDetails, style: AppTextStyles.pageTitle(context)),
+                        Text(context.l.authYourDetails, style: AppTextStyles.pageTitle(context)),
 
                         SizedBox(height: 4.h),
-                        Text(context.l.fillFieldsBelow, style: AppTextStyles.caption(context)),
+                        Text(context.l.authFillFieldsBelow, style: AppTextStyles.caption(context)),
                         SizedBox(height: 24.h),
 
                         // ── Name ───────────────────────────────────────
@@ -118,12 +118,12 @@ class _RegisterScreenState extends State<RegisterScreen>
                           controller:      _nameCtrl,
                           focusNode:       _nameFocus,
                           nextFocusNode:   _emailFocus,
-                          label:           context.l.fullName,
+                          label:           context.l.authFullName,
                           icon:            Icons.person_outline_rounded,
                           textInputAction: TextInputAction.next,
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) return context.l.nameRequired;
-                            if (v.trim().length < 3)           return context.l.nameTooShort;
+                            if (v == null || v.trim().isEmpty) return context.l.authNameRequired;
+                            if (v.trim().length < 3)           return context.l.authNameTooShort;
                             return null;
                           },
                         ),
@@ -134,13 +134,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                           controller:      _emailCtrl,
                           focusNode:       _emailFocus,
                           nextFocusNode:   _phoneFocus,
-                          label:           context.l.email,
+                          label:           context.l.authEmail,
                           icon:            Icons.email_outlined,
                           keyboardType:    TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) return context.l.emailRequired;
-                            if (!v.contains('@'))              return context.l.emailInvalid;
+                            if (v == null || v.trim().isEmpty) return context.l.authEmailRequired;
+                            if (!v.contains('@'))              return context.l.authEmailInvalid;
                             return null;
                           },
                         ),
@@ -151,13 +151,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                           controller:      _phoneCtrl,
                           focusNode:       _phoneFocus,
                           nextFocusNode:   _passwordFocus,
-                          label:           context.l.phoneNumber,
+                          label:           context.l.authPhoneNumber,
                           icon:            Icons.phone_outlined,
                           keyboardType:    TextInputType.phone,
                           textInputAction: TextInputAction.next,
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) return context.l.phoneRequired;
-                            if (v.trim().length < 10)          return context.l.phoneInvalid;
+                            if (v == null || v.trim().isEmpty) return context.l.authPhoneRequired;
+                            if (v.trim().length < 10)          return context.l.authPhoneInvalid;
                             return null;
                           },
                         ),
@@ -168,11 +168,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                           controller:      _passwordCtrl,
                           focusNode:       _passwordFocus,
                           nextFocusNode:   _confirmFocus,
-                          label:           context.l.password,
+                          label:           context.l.authPassword,
                           textInputAction: TextInputAction.next,
                           validator: (v) {
-                            if (v == null || v.isEmpty) return context.l.passwordRequired;
-                            if (v.length < 8)           return context.l.passwordTooShortLong;
+                            if (v == null || v.isEmpty) return context.l.authPasswordRequired;
+                            if (v.length < 8)           return context.l.authPasswordTooShortLong;
                             return null;
                           },
                         ),
@@ -182,12 +182,12 @@ class _RegisterScreenState extends State<RegisterScreen>
                         AppPasswordField(
                           controller:        _confirmCtrl,
                           focusNode:         _confirmFocus,
-                          label:             context.l.confirmPassword,
+                          label:             context.l.authConfirmPassword,
                           textInputAction:   TextInputAction.done,
                           onEditingComplete: _submit,
                           validator: (v) {
-                            if (v == null || v.isEmpty)  return context.l.confirmPasswordRequired;
-                            if (v != _passwordCtrl.text) return context.l.passwordsDoNotMatch;
+                            if (v == null || v.isEmpty)  return context.l.authConfirmPasswordRequired;
+                            if (v != _passwordCtrl.text) return context.l.authPasswordsDoNotMatch;
                             return null;
                           },
                         ),
@@ -202,7 +202,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                         // ── Submit ─────────────────────────────────────
                         AppButton(
-                          label:     context.l.createAccountButton,
+                          label:     context.l.authCreateAccount,
                           onTap:     _submit,
                           isLoading: state is AuthLoading,
                           icon:      Icons.arrow_forward_rounded,
@@ -210,12 +210,12 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                         SizedBox(height: 20.h),
 
-                        AuthDividerRow(label: context.l.alreadyHaveAccount),
+                        AuthDividerRow(label: context.l.authAlreadyHaveAccount),
 
                         SizedBox(height: 16.h),
 
                         AppOutlinedButton(
-                          label: context.l.signInLink,
+                          label: context.l.authSignIn,
                           onTap: () => Navigator.pop(context),
                         ),
                       ],

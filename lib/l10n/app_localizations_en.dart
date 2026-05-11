@@ -12,125 +12,552 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'BusCo';
 
   @override
-  String get welcomeBack => 'Welcome Back';
+  String get authWelcomeBack => 'Welcome Back';
 
   @override
-  String get signInSubtitle => 'Sign in to continue';
+  String get authSignInSubtitle => 'Sign in to continue';
 
   @override
-  String get accountLogin => 'Account Login';
+  String get authAccountLogin => 'Account Login';
 
   @override
-  String get credentialsSubtitle => 'Enter your details below';
+  String get authCredentialsSubtitle => 'Enter your details below';
 
   @override
-  String get email => 'Email';
+  String get authEmail => 'Email';
 
   @override
-  String get password => 'Password';
+  String get authPassword => 'Password';
 
   @override
-  String get forgotPassword => 'Forgot password?';
+  String get authForgotPassword => 'Forgot password?';
 
   @override
-  String get emailRequired => 'Please enter your email';
+  String get authEmailRequired => 'Please enter your email';
 
   @override
-  String get emailInvalid => 'Enter a valid email';
+  String get authEmailInvalid => 'Enter a valid email';
 
   @override
-  String get passwordRequired => 'Please enter your password';
+  String get authPasswordRequired => 'Please enter your password';
 
   @override
-  String get passwordTooShort => 'Password must be at least 6 characters';
+  String get authPasswordTooShort => 'Password must be at least 6 characters';
 
   @override
-  String get signIn => 'Sign In';
+  String get authSignIn => 'Sign In';
 
   @override
-  String get newToApp => 'New to BusCo Rider?';
+  String get authNewToApp => 'New to BusCo Rider?';
 
   @override
-  String get createAccount => 'Create Account';
+  String get authCreateAccount => 'Create Account';
 
   @override
-  String get loggedIn => 'Logged in successfully';
+  String get authLoggedIn => 'Logged in successfully';
 
   @override
-  String welcomeUser(Object name) {
+  String authWelcomeUser(Object name) {
     return 'Welcome back, $name!';
   }
 
   @override
-  String get fullName => 'Full Name';
+  String get authFullName => 'Full Name';
 
   @override
-  String get phoneNumber => 'Phone Number';
+  String get authPhoneNumber => 'Phone Number';
 
   @override
-  String get confirmPassword => 'Confirm Password';
+  String get authConfirmPassword => 'Confirm Password';
 
   @override
-  String get nameRequired => 'Please enter your name';
+  String get authNameRequired => 'Please enter your name';
 
   @override
-  String get nameTooShort => 'Name must be at least 3 characters';
+  String get authNameTooShort => 'Name must be at least 3 characters';
 
   @override
-  String get phoneRequired => 'Please enter your phone number';
+  String get authPhoneRequired => 'Please enter your phone number';
 
   @override
-  String get phoneInvalid => 'Enter a valid phone number';
+  String get authPhoneInvalid => 'Enter a valid phone number';
 
   @override
-  String get passwordTooShortLong => 'Password must be at least 8 characters';
+  String get authPasswordTooShortLong =>
+      'Password must be at least 8 characters';
 
   @override
-  String get confirmPasswordRequired => 'Please confirm your password';
+  String get authConfirmPasswordRequired => 'Please confirm your password';
 
   @override
-  String get passwordsDoNotMatch => 'Passwords do not match';
+  String get authPasswordsDoNotMatch => 'Passwords do not match';
 
   @override
-  String get yourDetails => 'Your details';
+  String get authYourDetails => 'Your details';
 
   @override
-  String get fillFieldsBelow => 'Fill in the fields below';
+  String get authFillFieldsBelow => 'Fill in the fields below';
 
   @override
-  String get createAccountButton => 'Create Account';
+  String get authCreateAccountButton => 'Create Account';
 
   @override
-  String get alreadyHaveAccount => 'Already have an account?';
+  String get authAlreadyHaveAccount => 'Already have an account?';
 
   @override
-  String get signInLink => 'Sign In';
+  String get authSignInLink => 'Sign In';
 
   @override
-  String get joinSubtitle => 'Join BusCo and start riding';
+  String get authJoinSubtitle => 'Join BusCo and start riding';
 
   @override
-  String get resetPassword => 'Reset Password';
+  String get authResetPassword => 'Reset Password';
 
   @override
-  String get resetPasswordSubtitle => 'We\'ll send a reset link to your email';
+  String get authResetPasswordSubtitle =>
+      'We\'ll send a reset link to your email';
 
   @override
-  String get forgotYourPassword => 'Forgot your password?';
+  String get authForgotYourPassword => 'Forgot your password?';
 
   @override
-  String get resetPasswordCaption =>
+  String get authResetPasswordCaption =>
       'Enter the email linked to your account and we\'ll send you a reset link.';
 
   @override
-  String get resetLinkSent => 'Reset link sent! Check your inbox.';
+  String get authResetLinkSent => 'Reset link sent! Check your inbox.';
 
   @override
-  String get sendResetLink => 'Send Reset Link';
+  String get authSendResetLink => 'Send Reset Link';
 
   @override
-  String get backToSignIn => 'Back to Sign In';
+  String get authBackToSignIn => 'Back to Sign In';
 
   @override
-  String get rememberPassword => 'Remember your password?';
+  String get authRememberPassword => 'Remember your password?';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navWallet => 'Wallet';
+
+  @override
+  String get navTrips => 'Trips';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navScan => 'Scan';
+
+  @override
+  String get homeGreetingMorning => 'Good morning,';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon,';
+
+  @override
+  String get homeGreetingEvening => 'Good evening,';
+
+  @override
+  String get homeWhereAreYou => 'Where are you?';
+
+  @override
+  String get homeNearbyStops => 'NEARBY STOPS';
+
+  @override
+  String get locationDetecting => 'Detecting location…';
+
+  @override
+  String get locationUnavailable => 'Location unavailable';
+
+  @override
+  String get homeLookingForStops => 'Looking for stops near you…';
+
+  @override
+  String get busNow => 'Now';
+
+  @override
+  String get walletBalance => 'Wallet Balance';
+
+  @override
+  String get walletNoWalletLinked => 'No wallet linked';
+
+  @override
+  String get walletTopUp => 'Top Up';
+
+  @override
+  String get tripsToday => 'Today\'s Trips';
+
+  @override
+  String get tripsSeeAll => 'See all';
+
+  @override
+  String get tripsNoTripsToday => 'No trips today yet.';
+
+  @override
+  String get favBusTitle => 'Favourite Bus';
+
+  @override
+  String get favBusNone => 'No favourite set yet';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileAccountInfo => 'Account Information';
+
+  @override
+  String get profileFullName => 'Full Name';
+
+  @override
+  String get profileEmail => 'Email Address';
+
+  @override
+  String get profilePhone => 'Phone Number';
+
+  @override
+  String get profileTransitCard => 'Transit Card';
+
+  @override
+  String get profileNoCard => 'No card assigned yet';
+
+  @override
+  String profileIssued(Object date) {
+    return 'Issued $date';
+  }
+
+  @override
+  String get profileWallet => 'Wallet';
+
+  @override
+  String get profileBalance => 'Balance';
+
+  @override
+  String get profileBlocked => 'Blocked';
+
+  @override
+  String get profileActive => 'Active';
+
+  @override
+  String profileEdit(Object field) {
+    return 'Edit $field';
+  }
+
+  @override
+  String get profileSaveChanges => 'Save Changes';
+
+  @override
+  String get profileTakePhoto => 'Take a Photo';
+
+  @override
+  String get profileChooseGallery => 'Choose from Gallery';
+
+  @override
+  String get tripHistoryTitle => 'Trip History';
+
+  @override
+  String get tripAllLoaded => 'All trips loaded';
+
+  @override
+  String get tripToday => 'Today';
+
+  @override
+  String get tripYesterday => 'Yesterday';
+
+  @override
+  String get tripDone => 'Done';
+
+  @override
+  String get tripActive => 'Active';
+
+  @override
+  String get tripNoTrips => 'No trips yet';
+
+  @override
+  String get tripNoTripsSubtitle => 'Your trip history will appear here';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsClearAll => 'Clear all';
+
+  @override
+  String get notificationsToday => 'Today';
+
+  @override
+  String get notificationsEarlier => 'Earlier';
+
+  @override
+  String get notificationsJustNow => 'Just now';
+
+  @override
+  String notificationsMinutesAgo(Object count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String notificationsHoursAgo(Object count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String notificationsDaysAgo(Object count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String get notificationsEmptyTitle => 'All caught up';
+
+  @override
+  String get notificationsEmptySubtitle => 'No notifications yet';
+
+  @override
+  String get wallet => 'Wallet';
+
+  @override
+  String get recentTrips => 'Recent trips';
+
+  @override
+  String transactionsCount(Object count) {
+    return '$count transactions';
+  }
+
+  @override
+  String get availableBalance => 'AVAILABLE BALANCE';
+
+  @override
+  String get spentThisMonth => 'Spent this month';
+
+  @override
+  String get tripsThisMonth => 'Trips this month';
+
+  @override
+  String get tripSingular => 'trip';
+
+  @override
+  String get tripPlural => 'trips';
+
+  @override
+  String get topUp => 'Top up';
+
+  @override
+  String tripNumber(Object id) {
+    return 'Trip #$id';
+  }
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get noTripsYet => 'No trips yet';
+
+  @override
+  String get fareHistoryEmpty => 'Your fare history will appear here';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get tripTotalTrips => 'Total trips';
+
+  @override
+  String get tripCompleted => 'completed';
+
+  @override
+  String get tripTotalSpent => 'Total spent';
+
+  @override
+  String get tripThisPeriod => 'this period';
+
+  @override
+  String get km => 'km';
+
+  @override
+  String get walletTopUpTitle => 'Top up wallet';
+
+  @override
+  String get walletCurrentBalance => 'Current balance';
+
+  @override
+  String get walletQuickAmounts => 'Quick amounts';
+
+  @override
+  String get walletEnterAmount => 'Or enter amount';
+
+  @override
+  String get walletPayWith => 'Pay with';
+
+  @override
+  String get walletCardTitle => 'Credit / Debit card';
+
+  @override
+  String get walletCardSubtitle => 'Visa, Mastercard via Paymob';
+
+  @override
+  String get walletFawryTitle => 'Fawry';
+
+  @override
+  String get walletFawrySubtitle => 'Pay at any Fawry outlet';
+
+  @override
+  String get walletSecureNote => 'Secured by Paymob';
+
+  @override
+  String get walletSelectAmount => 'Select an amount';
+
+  @override
+  String get walletAmountHint => '0.00';
+
+  @override
+  String get currencyPrefix => 'EGP';
+
+  @override
+  String walletPayAmount(Object amount) {
+    return 'Pay EGP $amount';
+  }
+
+  @override
+  String get tripDetailsTitle => 'Trip Details';
+
+  @override
+  String get tripStatusCompleted => 'Completed';
+
+  @override
+  String get tripStatusInProgress => 'In Progress';
+
+  @override
+  String get tripFareCharged => 'Fare Charged';
+
+  @override
+  String get tripBoardedAt => 'Boarded At';
+
+  @override
+  String get tripAlightedAt => 'Alighted At';
+
+  @override
+  String get tripDuration => 'Duration';
+
+  @override
+  String get tripDistance => 'Distance';
+
+  @override
+  String get tripId => 'Trip ID';
+
+  @override
+  String get tripCardId => 'Card ID';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get preferences => 'Preferences';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get profile_subtitle => 'Name, email & avatar';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get font_size => 'Font Size';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get reset_password => 'Reset Password';
+
+  @override
+  String get change_email => 'Change Email';
+
+  @override
+  String get sign_out => 'Sign Out';
+
+  @override
+  String get delete_account => 'Delete Account';
+
+  @override
+  String get legal => 'Legal';
+
+  @override
+  String get privacy_policy => 'Privacy Policy';
+
+  @override
+  String get terms_of_service => 'Terms of Service';
+
+  @override
+  String get sign_out_title => 'Sign Out';
+
+  @override
+  String get sign_out_message => 'Are you sure you want to sign out?';
+
+  @override
+  String get delete_account_title => 'Delete Account';
+
+  @override
+  String get delete_account_message =>
+      'This is permanent and cannot be undone. All your data will be deleted.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get text_size => 'Text Size';
+
+  @override
+  String get text_size_desc => 'Adjust how text appears across the app';
+
+  @override
+  String get preview_title => 'Preview Title';
+
+  @override
+  String get preview_desc => 'This is how your text will look in the app.';
+
+  @override
+  String get quick_amounts => 'QUICK AMOUNTS';
+
+  @override
+  String get enter_amount => 'OR ENTER AMOUNT';
+
+  @override
+  String get pay_with => 'PAY WITH';
+
+  @override
+  String get credit_card => 'Credit / Debit card';
+
+  @override
+  String get fawry => 'Fawry';
+
+  @override
+  String get secured_by => 'Secured by Paymob';
+
+  @override
+  String get select_amount => 'Select an amount';
 }

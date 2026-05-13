@@ -39,29 +39,47 @@ class BusService {
     }
   }
 
-  Future<void> updatePreferredBus(String profileId, int busId) async {
+  Future<BusModel?> getPreferredBus() async {
     try {
-      final legacyId = await _db
-          .from('users')
-          .select('user_id')
-          .eq('profile_id', profileId)
-          .single();
-      await _db
-          .from('users')
-          .update({'id_bus_preferred': busId})
-          .eq('user_id', legacyId['user_id'] as int);
+      final data = await _db
+          .from('profiles')
+          .select('id_bus_preferred, buses(bus_id, number_bus, number_line)')
+          .eq('id', _db.auth.currentUser!.id)
+          .maybeSingle();
+      if (data == null || data['id_bus_preferred'] == null) return null;
+      return BusModel.fromJson(data['buses'] as Map<String, dynamic>);
     } on PostgrestException catch (e) {
       throw BusException(e.message);
     }
   }
+
+  Future<List<BusModel>> getRiddenBuses() async {
+    try {
+      final data = await _db.rpc('get_ridden_buses');
+      return (data as List)
+          .map((e) => BusModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw BusException(e.message);
+    }
+  }
+
+  Future<void> setPreferredBus(int busId) async {
+    try {
+      final res = await _db.rpc('set_preferred_bus', params: {'p_bus_id': busId});
+      if (res['success'] == false) {
+        throw BusException(res['message'] as String);
+      }
+    } on PostgrestException catch (e) {
+      throw BusException(e.message);
+    }
+  }
+
   Future<List<Map<String, dynamic>>> getNearbyStations(double lat, double lng) async {
     try {
       final List<dynamic> response = await _db.rpc(
-        'get_nearby_stations', // This must match the name in Supabase SQL editor
-        params: {
-          'user_lat': lat,
-          'user_lng': lng,
-        },
+        'get_nearby_stations',
+        params: {'user_lat': lat, 'user_lng': lng},
       );
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {

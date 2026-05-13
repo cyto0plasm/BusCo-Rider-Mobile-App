@@ -14,7 +14,8 @@ class CardRepository {
         final data = await _db
             .from('cards')
             .select()
-            .eq('user_id', userId)
+            .eq('profile_id', userId)
+
             .eq('blocked', false)
             .maybeSingle();
         return data == null ? null : CardModel.fromJson(data);

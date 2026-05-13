@@ -37,7 +37,7 @@ class _MainViewState extends State<MainView> {
     switch (tab) {
       case NavTab.home:
         return const HomeTab();
-      case NavTab.wallet:          // 👈 was tickets
+      case NavTab.wallet:
         return const WalletTab();
       case NavTab.trips:
         return const TripsTab();
@@ -56,13 +56,24 @@ class _MainViewState extends State<MainView> {
         if (shouldExit && mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-        extendBody: false,        // 👈 was true — this was causing the hit-test bug
-         resizeToAvoidBottomInset: false,
+        extendBody: true,
+        resizeToAvoidBottomInset: false,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: BlocBuilder<NavCubit, NavTab>(
-          builder: (context, tab) => _buildTab(tab),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: BlocBuilder<NavCubit, NavTab>(
+                builder: (context, tab) => _buildTab(tab),
+              ),
+            ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: AppBottomNavBar(),
+            ),
+          ],
         ),
-        bottomNavigationBar: const AppBottomNavBar(),
       ),
     );
   }

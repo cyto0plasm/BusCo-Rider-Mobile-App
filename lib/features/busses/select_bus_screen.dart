@@ -3,8 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/core/ui_constants.dart';
 import 'package:rider_app/cubit/bus/bus_cubit.dart';
-import 'package:rider_app/cubit/profile/profile_cubit.dart';
-import 'package:rider_app/cubit/profile/profile_state.dart';
 import 'package:rider_app/models/bus_model.dart';
 
 class SelectBusScreen extends StatefulWidget {
@@ -15,26 +13,12 @@ class SelectBusScreen extends StatefulWidget {
 }
 
 class _SelectBusScreenState extends State<SelectBusScreen> {
-  bool _loading = true;
-  String? _error;
-
   @override
   void initState() {
     super.initState();
-    _loadBuses();
+    context.read<BusCubit>().loadRiddenBuses();
   }
 
-  Future<void> _loadBuses() async {
-  try {
-    await context.read<BusCubit>().loadAllBuses();
-    setState(() => _loading = false);
-  } catch (e) {
-    setState(() {
-      _error = 'Failed to load buses';
-      _loading = false;
-    });
-  }
-}
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -54,40 +38,47 @@ class _SelectBusScreenState extends State<SelectBusScreen> {
           style: textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: Text(_error!))
-              : BlocBuilder<ProfileCubit, ProfileState>(
-                  buildWhen: (prev, curr) =>
-                      prev.preferredBus != curr.preferredBus,
-                  builder: (context, state) {
-                   return BlocBuilder<BusCubit, BusState>(
-  builder: (context, state) {
-    return ListView.separated(
-      padding: EdgeInsets.all(20.w),
-      itemCount: state.buses.length,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
-      itemBuilder: (context, i) {
-        final bus = state.buses[i];
-        final isSelected = state.preferredBus?.busId == bus.busId;
-        return _BusTile(
-          bus: bus,
-          isSelected: isSelected,
-          onTap: () async {
-            await context.read<BusCubit>().updatePreferredBus(
-              context.read<ProfileCubit>().state.user.profileId,
-              bus.busId,
-            );
-            if (context.mounted) Navigator.pop(context);
-          },
-        );
-      },
-    );
-  },
-);
-                  },
+      body: BlocBuilder<BusCubit, BusState>(
+        builder: (context, state) {
+          if (state is BusLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state is BusError) {
+            return Center(child: Text(state.message));
+          }
+          if (state is BusLoaded) {
+            if (state.riddenBuses.isEmpty) {
+              return Center(
+                child: Text(
+                  'No rides yet.\nTake a bus first!',
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium!.copyWith(
+                    color: colors.onSurface.withValues(alpha: 0.5),
+                  ),
                 ),
+              );
+            }
+            return ListView.separated(
+              padding: EdgeInsets.all(20.w),
+              itemCount: state.riddenBuses.length,
+              separatorBuilder: (_, __) => SizedBox(height: 10.h),
+              itemBuilder: (context, i) {
+                final bus = state.riddenBuses[i];
+                final isSelected = state.preferredBus?.busId == bus.busId;
+                return _BusTile(
+                  bus: bus,
+                  isSelected: isSelected,
+                  onTap: () async {
+                    await context.read<BusCubit>().setPreferredBus(bus.busId);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                );
+              },
+            );
+          }
+          return const SizedBox();
+        },
+      ),
     );
   }
 }
@@ -146,9 +137,7 @@ class _BusTile extends StatelessWidget {
                     : colors.onSurface.withValues(alpha: 0.4),
               ),
             ),
-
             SizedBox(width: 14.w),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,30 +159,6 @@ class _BusTile extends StatelessWidget {
                 ],
               ),
             ),
-
-            // Status badge
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-              decoration: BoxDecoration(
-                color: bus.isActive
-                    ? AppColors.success.withValues(alpha: 0.12)
-                    : colors.onSurface.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(6.r),
-              ),
-              child: Text(
-                bus.isActive ? 'Active' : 'Idle',
-                style: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w600,
-                  color: bus.isActive
-                      ? AppColors.success
-                      : colors.onSurface.withValues(alpha: 0.4),
-                ),
-              ),
-            ),
-
-            SizedBox(width: 10.w),
-
             Icon(
               isSelected
                   ? Icons.check_circle_rounded

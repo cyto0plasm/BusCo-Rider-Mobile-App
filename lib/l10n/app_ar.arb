@@ -290,6 +290,11 @@
   "credit_card": "بطاقة ائتمان / خصم",
   "fawry": "فوري",
   "secured_by": "مؤمن بواسطة Paymob",
-  "select_amount": "اختر مبلغ"
+  "select_amount": "اختر مبلغ",
+
+    "activeTripBanner": "لديك رحلة نشطة قيد التنفيذ",
+      "tripFinishCurrentFirst": "من فضلك أنهِ الرحلة الحالية أولاً"
+
+
 
 }

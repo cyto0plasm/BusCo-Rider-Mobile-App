@@ -7,6 +7,7 @@ class BusRepository {
 
   Future<List<BusModel>> getAllBuses() => _service.getAllBuses();
   Future<BusModel?> getBusById(int busId) => _service.getBusById(busId);
-  Future<void> updatePreferredBus(String profileId, int busId) =>
-      _service.updatePreferredBus(profileId, busId);
+  Future<BusModel?> getPreferredBus() => _service.getPreferredBus();
+  Future<List<BusModel>> getRiddenBuses() => _service.getRiddenBuses();
+  Future<void> setPreferredBus(int busId) => _service.setPreferredBus(busId);
 }

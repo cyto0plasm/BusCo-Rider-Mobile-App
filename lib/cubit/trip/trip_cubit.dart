@@ -1,97 +1,97 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rider_app/models/passenger_model.dart';
 import 'package:rider_app/models/trip_history_model.dart';
 import 'package:rider_app/repositories/trip_repo.dart';
 import 'trip_state.dart';
 
 class TripCubit extends Cubit<TripState> {
+  TripCubit(this._repo) : super(const TripInitial());
+
   final TripRepository _repo;
-final TripHistoryModel? selectedTrip;
-final bool isLoadingTrip;
-final String? error;
 
-  TripCubit(this._repo, {this.selectedTrip, required this.isLoadingTrip, this.error}) : super(const TripState());
+  TripLoaded get _loaded => state as TripLoaded;
+  bool get _isLoading => state is TripLoading;
 
-  Future<void> loadAllTrips(
-    PassengerModel passenger, {
-    int limit = 20,
-    int offset = 0,
-  }) async {
-    if (!passenger.hasLegacyLink) return;
+  Future<void> loadAllTrips({int limit = 20, int offset = 0}) async {
+  debugPrint("🔥 loadAllTrips CALLED");
 
-    emit(state.copyWith(isLoading: true));
+  emit(const TripLoading());
 
-    try {
-      final trips = await _repo.getTripHistory(
-        passenger,
-        limit: limit,
-        offset: offset,
-      );
+  try {
+    final trips = await _repo.getTripHistory(
+      limit: limit,
+      offset: offset,
+    );
 
-      emit(state.copyWith(
-        tripHistory: trips,
-        isLoading: false,
-        hasMore: trips.length == limit,
-      ));
-    } catch (e) {
-      debugPrint('loadAllTrips error: $e');
-      emit(state.copyWith(isLoading: false));
-    }
+    debugPrint("🔥 trips loaded: ${trips.length}");
+
+    emit(TripLoaded(
+      tripHistory: trips,
+      hasMore: trips.length == limit,
+    ));
+  } catch (e) {
+    debugPrint("🔥 ERROR: $e");
+    emit(TripError(e.toString()));
   }
+}
 
-  Future<void> loadMoreTrips(
-    PassengerModel passenger, {
+  Future<void> loadMoreTrips({
     int limit = 15,
   }) async {
-    if (!passenger.hasLegacyLink) return;
-    if (!state.hasMore || state.isLoading) return;
+    if (_isLoading) return;
+    if (state is! TripLoaded) return;
+    if (!_loaded.hasMore) return;
 
-    emit(state.copyWith(isLoading: true));
+    final current = _loaded;
+    emit(const TripLoading());
 
     try {
       final more = await _repo.getTripHistory(
-        passenger,
         limit: limit,
-        offset: state.tripHistory.length,
+        offset: current.tripHistory.length,
       );
 
-      emit(state.copyWith(
-        tripHistory: [...state.tripHistory, ...more],
-        isLoading: false,
+      emit(current.copyWith(
+        tripHistory: [...current.tripHistory, ...more],
         hasMore: more.length == limit,
       ));
     } catch (e) {
       debugPrint('loadMoreTrips error: $e');
-      emit(state.copyWith(isLoading: false));
+      emit(TripError(e.toString()));
+    }
+  }
+
+  Future<void> getTripById(int tripId) async {
+    if (state is! TripLoaded) return;
+
+    final current = _loaded;
+    emit(const TripLoading());
+
+    try {
+      final trip = await _repo.getTripById(tripId);
+
+      if (trip == null) {
+        emit(const TripError('Trip not found'));
+        return;
+      }
+
+      emit(current.copyWith(selectedTrip: trip));
+    } catch (e) {
+      debugPrint('getTripById error: $e');
+      emit(TripError(e.toString()));
     }
   }
 
   List<TripHistoryModel> get todayTrips {
-  final now = DateTime.now();
+    if (state is! TripLoaded) return [];
 
-  return state.tripHistory.where((t) {
-    final d = t.boardedAt.toLocal();
-    return d.year == now.year &&
-        d.month == now.month &&
-        d.day == now.day;
-  }).toList();
-}
+    final now = DateTime.now();
 
-Future<void> getTripById(int tripId) async {
-  emit(state.copyWith(isLoading: true));
-
-  try {
-    final trip = await _repo.getTripById(tripId);
-
-    emit(state.copyWith(
-      selectedTrip: trip,
-      isLoading: false,
-    ));
-  } catch (e) {
-    emit(state.copyWith(
-      isLoading: false,
-    ));
+    return _loaded.tripHistory.where((t) {
+      final d = t.boardedAt.toLocal();
+      return d.year == now.year &&
+          d.month == now.month &&
+          d.day == now.day;
+    }).toList();
   }
-}
 }

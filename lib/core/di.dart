@@ -4,6 +4,7 @@ import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/main/text_scale_cubit.dart';
 import 'package:rider_app/cubit/scan/scan_cubit.dart';
+import 'package:rider_app/cubit/trip/active_trip_cubit.dart';
 import 'package:rider_app/repositories/bus_repo.dart';
 import 'package:rider_app/repositories/location_repository.dart';
 import 'package:rider_app/repositories/notifiction_repo.dart';
@@ -15,7 +16,7 @@ import 'package:rider_app/services/bus_service.dart';
 import 'package:rider_app/services/location_service.dart';
 import 'package:rider_app/services/notification_service.dart';
 import 'package:rider_app/services/scan_service.dart';
-import 'package:rider_app/services/trip_service.dart.dart';
+import 'package:rider_app/services/trip_service.dart';
 import 'package:rider_app/services/wallet_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -113,9 +114,9 @@ getIt.registerLazySingleton(() => NotificationCubit(getIt(), getIt()));
       getIt<LoaderCubit>(),
     ),
   );
-  getIt.registerLazySingleton(
-    () => TripCubit(getIt<TripRepository>(), isLoadingTrip: false),
-  );
+ getIt.registerLazySingleton(
+  () => TripCubit(getIt<TripRepository>()),
+);
   getIt.registerLazySingleton(
     () => BusCubit(getIt<BusRepository>()),
   );
@@ -125,4 +126,6 @@ getIt.registerLazySingleton(() => NotificationCubit(getIt(), getIt()));
   getIt.registerLazySingleton(
     () => ScanCubit(getIt<ScanRepository>()),
   );
+  getIt.registerLazySingleton<ActiveTripCubit>(() => ActiveTripCubit(getIt<TripRepository>()));
+  
 }

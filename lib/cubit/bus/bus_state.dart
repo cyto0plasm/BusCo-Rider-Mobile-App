@@ -1,28 +1,41 @@
 import 'package:rider_app/models/bus_model.dart';
 
-class BusState {
-  final List<BusModel> buses;
-  final BusModel? preferredBus;
-  final bool isLoading;
-  final String? errorMessage;
+sealed class BusState {
+  const BusState();
+}
 
-  const BusState({
+class BusInitial extends BusState {
+  const BusInitial();
+}
+
+class BusLoading extends BusState {
+  const BusLoading();
+}
+
+class BusLoaded extends BusState {
+  final List<BusModel> buses;
+  final List<BusModel> riddenBuses;
+  final BusModel? preferredBus;
+
+  const BusLoaded({
     this.buses = const [],
+    this.riddenBuses = const [],
     this.preferredBus,
-    this.isLoading = false,
-    this.errorMessage,
   });
 
-  BusState copyWith({
+  BusLoaded copyWith({
     List<BusModel>? buses,
+    List<BusModel>? riddenBuses,
     BusModel? preferredBus,
-    bool? isLoading,
-    String? errorMessage,
-    bool clearError = false,
-  }) => BusState(
+    bool clearPreferred = false,
+  }) => BusLoaded(
     buses:        buses        ?? this.buses,
-    preferredBus: preferredBus ?? this.preferredBus,
-    isLoading:    isLoading    ?? this.isLoading,
-    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    riddenBuses:  riddenBuses  ?? this.riddenBuses,
+    preferredBus: clearPreferred ? null : (preferredBus ?? this.preferredBus),
   );
+}
+
+class BusError extends BusState {
+  final String message;
+  const BusError(this.message);
 }

@@ -8,36 +8,49 @@ export 'bus_state.dart';
 class BusCubit extends Cubit<BusState> {
   final BusRepository _repo;
 
-  BusCubit(this._repo) : super(const BusState());
+  BusCubit(this._repo) : super(const BusInitial());
+
+  Future<void> init() async {
+    emit(const BusLoading());
+    try {
+      final preferred = await _repo.getPreferredBus();
+      emit(BusLoaded(preferredBus: preferred));
+    } catch (e) {
+      debugPrint('❌ init error: $e');
+      emit(BusLoaded());
+    }
+  }
 
   Future<void> loadAllBuses() async {
-    emit(state.copyWith(isLoading: true));
+    final current = state is BusLoaded ? state as BusLoaded : BusLoaded();
     try {
       final buses = await _repo.getAllBuses();
-      emit(state.copyWith(buses: buses, isLoading: false));
+      emit(current.copyWith(buses: buses));
     } catch (e) {
       debugPrint('❌ loadAllBuses error: $e');
-      emit(state.copyWith(isLoading: false, errorMessage: 'Failed to load buses'));
+      emit(BusError('Failed to load buses'));
     }
   }
 
-  Future<void> loadPreferredBus(int busId) async {
+  Future<void> loadRiddenBuses() async {
+    final current = state is BusLoaded ? state as BusLoaded : BusLoaded();
     try {
-      final bus = await _repo.getBusById(busId);
-      emit(state.copyWith(preferredBus: bus));
+      final ridden = await _repo.getRiddenBuses();
+      emit(current.copyWith(riddenBuses: ridden));
     } catch (e) {
-      debugPrint('❌ loadPreferredBus error: $e');
+      debugPrint('❌ loadRiddenBuses error: $e');
     }
   }
 
-  Future<void> updatePreferredBus(String profileId, int busId) async {
+  Future<void> setPreferredBus(int busId) async {
+    final current = state is BusLoaded ? state as BusLoaded : BusLoaded();
     try {
-      await _repo.updatePreferredBus(profileId, busId);
+      await _repo.setPreferredBus(busId);
       final bus = await _repo.getBusById(busId);
-      emit(state.copyWith(preferredBus: bus));
+      emit(current.copyWith(preferredBus: bus));
     } catch (e) {
-      debugPrint('❌ updatePreferredBus error: $e');
-      emit(state.copyWith(errorMessage: 'Failed to update favourite bus'));
+      debugPrint('❌ setPreferredBus error: $e');
+      emit(BusError(e.toString()));
     }
   }
 }

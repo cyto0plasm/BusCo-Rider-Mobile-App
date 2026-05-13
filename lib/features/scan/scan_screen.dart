@@ -4,11 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:rider_app/core/app_constants.dart';
 import 'package:rider_app/core/helpers/routing_extensions.dart';
+import 'package:rider_app/core/ui_constants.dart';
 
 import 'package:rider_app/cubit/feedback/flash_cubit.dart';
 import 'package:rider_app/cubit/scan/scan_cubit.dart';
 import 'package:rider_app/cubit/scan/scan_state.dart';
+import 'package:rider_app/cubit/trip/active_trip_cubit.dart';
+import 'package:rider_app/cubit/trip/active_trip_state.dart';
 import 'package:rider_app/features/trips/active_trip_screen.dart';
+
+import 'package:rider_app/cubit/main/nav_cubit.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -90,22 +95,59 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
 Future<void> _handleSuccess(ScanSuccess state) async {
+  debugPrint('SCAN SUCCESS START');
+
   HapticFeedback.lightImpact();
 
-  await Future.delayed(const Duration(milliseconds: 800));
+  await Future.delayed(const Duration(milliseconds: 1200));
 
   if (!mounted) return;
 
-  context.pushReplacementNamed(
-    AppRoutes.activeTrip,
-    arguments: ActiveTripArgs(
-      historyId: state.historyId,
-      fare: state.fare,
-      balanceAfter: state.balance,
-    ),
-  );
-}
+  final activeTripCubit = context.read<ActiveTripCubit>();
 
+  for (int i = 0; i < 3; i++) {
+    debugPrint('LOAD ACTIVE TRIP TRY: $i');
+
+    await activeTripCubit.loadActiveTrip();
+
+    final tripState = activeTripCubit.state;
+
+    debugPrint('ACTIVE TRIP STATE => $tripState');
+
+    if (tripState is ActiveTripLoaded) {
+      debugPrint('ACTIVE TRIP LOADED');
+      break;
+    }
+
+    await Future.delayed(const Duration(milliseconds: 500));
+  }
+
+  if (!mounted) return;
+
+  // ✅ DECLARE HERE ONCE
+  final currentState = activeTripCubit.state;
+
+  if (currentState is ActiveTripLoaded) {
+    debugPrint('NAVIGATING TO ACTIVE TRIP');
+
+    Navigator.pushReplacementNamed(
+      context,
+      AppRoutes.activeTrip,
+    );
+    return;
+  }
+
+  String message = 'Failed to load active trip';
+
+  if (currentState is ActiveTripError) {
+    message = currentState.message;
+  }
+
+context.read<FlashCubit>().error(message);
+context.read<ScanCubit>().ready();
+
+  await _controller.start();
+}
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ScanCubit, ScanState>(
@@ -114,20 +156,20 @@ Future<void> _handleSuccess(ScanSuccess state) async {
           await _showConfirmDialog(state);
         }
 
-        if (state is ScanError) {
-          HapticFeedback.heavyImpact();
+       if (state is ScanError) {
+  HapticFeedback.heavyImpact();
 
-          context.read<FlashCubit>().error(state.message);
+  context.read<FlashCubit>().error(state.message);
 
-          await _controller.start();
+  await _controller.start();
 
-          context.read<ScanCubit>().ready();
-        }
+  context.read<ScanCubit>().ready();
 
+}
         if (state is ScanSuccess) {
           HapticFeedback.mediumImpact();
 
-          context.read<FlashCubit>().success(state.message);
+          context.read<FlashCubit>().success('Payment confirmed');
 
           await _handleSuccess(state);
         }
@@ -347,10 +389,10 @@ class _ConfirmSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 30),
-      decoration: const BoxDecoration(
-        color: Color(0xFF111111),
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(28),
+      decoration: BoxDecoration(
+        color: AppColors.darkSurface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppDimens.radiusCard),
         ),
       ),
       child: SafeArea(
@@ -362,7 +404,7 @@ class _ConfirmSheet extends StatelessWidget {
               width: 42,
               height: 5,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: AppColors.darkMutedText.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
@@ -371,18 +413,16 @@ class _ConfirmSheet extends StatelessWidget {
 
             const Icon(
               Icons.directions_bus_rounded,
-              color: Colors.greenAccent,
+              color: AppColors.success,
               size: 42,
             ),
 
             const SizedBox(height: 16),
 
-            const Text(
+            Text(
               'Confirm Payment',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+              style: AppTextStyles.pageTitle(context).copyWith(
+                color: AppColors.darkText,
               ),
             ),
 
@@ -391,8 +431,8 @@ class _ConfirmSheet extends StatelessWidget {
             Text(
               state.message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.65),
+              style: AppTextStyles.muted(context).copyWith(
+                color: AppColors.darkMutedText,
               ),
             ),
 
@@ -402,12 +442,10 @@ class _ConfirmSheet extends StatelessWidget {
               label: 'Trip ID',
               value: '#${state.tripId}',
             ),
-
             _InfoTile(
               label: 'Fare',
               value: '${state.fare.toStringAsFixed(2)} EGP',
             ),
-
             _InfoTile(
               label: 'Balance After',
               value: '${state.balance.toStringAsFixed(2)} EGP',
@@ -419,36 +457,33 @@ class _ConfirmSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(context, false);
-                    },
+                    onPressed: () => Navigator.pop(context, false),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
                       side: BorderSide(
-                        color: Colors.white.withOpacity(0.15),
+                        color: AppColors.darkMutedText.withValues(alpha: 0.3),
                       ),
                     ),
-                    child: const Text('Cancel'),
+                    child: Text(
+                      'Cancel',
+                      style: AppTextStyles.buttonText(context).copyWith(
+                        color: AppColors.darkText,
+                      ),
+                    ),
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context, true);
-                    },
+                    onPressed: () => Navigator.pop(context, true),
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
-                      backgroundColor: Colors.greenAccent.shade400,
+                      backgroundColor: AppColors.success,
                       foregroundColor: Colors.black,
                     ),
-                    child: const Text(
+                    child: Text(
                       'Pay Now',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTextStyles.buttonText(context),
                     ),
                   ),
                 ),
@@ -460,7 +495,6 @@ class _ConfirmSheet extends StatelessWidget {
     );
   }
 }
-
 class _InfoTile extends StatelessWidget {
   const _InfoTile({
     required this.label,

@@ -15,12 +15,30 @@ class AuthService {
   PassengerModel? get currentUser => _cachedUser;
 
   // ─── Restore session from disk ────────────────────────────────────────────
-  Future<void> restoreSession() async {
-    final passenger = await UserStorage.get();
-    if (passenger == null) return;
-    _cachedUser = passenger;
-    _db.headers['x-passenger-id'] = passenger.legacyUserId.toString();
-  }
+  Future<void> ensureSessionReady() async {
+  final session = _db.auth.currentSession;
+
+  if (session == null) return;
+
+  await _db.auth.refreshSession();
+}
+ Future<void> restoreSession() async {
+  // 1. Restore Supabase session FIRST (critical)
+  final session = _db.auth.currentSession;
+
+  if (session == null) return;
+
+  await _db.auth.refreshSession();
+
+  // 2. Restore local cache
+  final passenger = await UserStorage.get();
+  if (passenger == null) return;
+
+  _cachedUser = passenger;
+
+  // 3. Ensure sync (important for RPC)
+  await ensureSessionReady();
+}
 
   // ─── Login ────────────────────────────────────────────────────────────────
   Future<PassengerModel> login({
@@ -43,93 +61,90 @@ class AuthService {
   }
 
   // ─── Register ─────────────────────────────────────────────────────────────
-Future<PassengerModel> register({
-  required String name,
-  required String email,
-  required String phone,
-  required String password,
-}) async {
-  try {
-    debugPrint("📝 register start — email: $email, name: $name, phone: $phone");
+  Future<PassengerModel> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    try {
+      debugPrint("📝 register start — email: $email, name: $name, phone: $phone");
 
-    final res = await _db.auth.signUp(
-      email: email,
-      password: password,
-      data: {'name': name, 'phone': phone},
-    );
+      final res = await _db.auth.signUp(
+        email: email,
+        password: password,
+        data: {'name': name, 'phone': phone},
+      );
 
-    debugPrint("✅ signUp done — user: ${res.user?.id}, session: ${res.session}");
-    debugPrint("✅ userMetadata: ${res.user?.userMetadata}");
-
-    return _buildAndPersist(res.user);
-  } on AuthApiException catch (e) {
-    debugPrint("❌ AuthApiException: ${e.message} | statusCode: ${e.statusCode}");
-    throw AuthServiceException(e.message);
-  } on PostgrestException catch (e) {
-    debugPrint("❌ PostgrestException: ${e.message} | code: ${e.code} | details: ${e.details}");
-    throw AuthServiceException(_mapError(e.message));
-  } catch (e, st) {
-    debugPrint("❌ Unknown error: $e");
-    debugPrint("$st");
-    throw AuthServiceException(e.toString());
+      debugPrint("✅ signUp done — user: ${res.user?.id}");
+      return _buildAndPersist(res.user);
+    } on AuthApiException catch (e) {
+      debugPrint("❌ AuthApiException: ${e.message}");
+      throw AuthServiceException(e.message);
+    } on PostgrestException catch (e) {
+      debugPrint("❌ PostgrestException: ${e.message}");
+      throw AuthServiceException(_mapError(e.message));
+    } catch (e, st) {
+      debugPrint("❌ Unknown error: $e\n$st");
+      throw AuthServiceException(e.toString());
+    }
   }
-}
 
   // ─── Logout ───────────────────────────────────────────────────────────────
   Future<void> logout() async {
     await _db.auth.signOut();
     await UserStorage.clear();
-    _db.headers.remove('x-passenger-id');
     _cachedUser = null;
   }
 
   // ─── Reset Password ───────────────────────────────────────────────────────
   Future<void> sendResetEmail({required String email}) async {
-  try {
-    await _db.auth.resetPasswordForEmail(email);
-  } on AuthApiException catch (e) {
-    throw AuthServiceException(e.message);
+    try {
+      await _db.auth.resetPasswordForEmail(email);
+    } on AuthApiException catch (e) {
+      throw AuthServiceException(e.message);
+    }
   }
-}
-Future<void> updatePassword({required String newPassword}) async {
-  try {
-    await _db.auth.updateUser(
-      UserAttributes(password: newPassword),
-    );
-  } on AuthApiException catch (e) {
-    throw AuthServiceException(e.message);
+
+  Future<void> updatePassword({required String newPassword}) async {
+    try {
+      await _db.auth.updateUser(UserAttributes(password: newPassword));
+    } on AuthApiException catch (e) {
+      throw AuthServiceException(e.message);
+    }
   }
-}
 
   // ─── Private ──────────────────────────────────────────────────────────────
+ Future<PassengerModel> _buildAndPersist(User? authUser) async {
+  if (authUser == null) throw const AuthServiceException('Auth user is null');
 
-  /// Fetches the profile row, merges auth email, builds PassengerModel, persists.
-  Future<PassengerModel> _buildAndPersist(User? authUser) async {
-    if (authUser == null) throw const AuthServiceException('Auth user is null');
+  Map<String, dynamic>? data;
 
+  // Retry up to 3 times — trigger may not have fired yet
+  for (int i = 0; i < 3; i++) {
+    data = await _db
+        .from('profiles')
+        .select('*, wallets(wallet_id, balance, currency, last_updated)')
+        .eq('id', authUser.id)
+        .maybeSingle();
 
-    final data = await _db
-      .from('vw_passenger')
-      .select()
-      .eq('profile_id', authUser.id)
-      .maybeSingle();
-
-  if (data == null) {
-    throw const AuthServiceException('Profile not found. Check trigger/RLS.');
+    if (data != null) break;
+    await Future.delayed(const Duration(milliseconds: 800));
   }
 
-   final user = PassengerModel.fromJson({
+  if (data == null) throw const AuthServiceException('Profile not found');
+
+  final user = PassengerModel.fromJson({
     ...data,
-    'email': authUser.email, // auth email always wins
+    'email': authUser.email ?? data['email'],
   });
 
   await _persistUser(user);
   return user;
-  }
+}
 
   Future<void> _persistUser(PassengerModel user) async {
     await UserStorage.save(user);
-    _db.headers['x-passenger-id'] = user.legacyUserId.toString();
     _cachedUser = user;
   }
 

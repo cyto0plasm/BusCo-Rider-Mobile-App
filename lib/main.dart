@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/scan/scan_cubit.dart';
+import 'package:rider_app/cubit/trip/active_trip_cubit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:rider_app/core/di.dart';
@@ -26,6 +27,7 @@ import 'package:rider_app/rider-app.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  
   await dotenv.load(fileName: '.env');
 
   await Supabase.initialize(
@@ -43,6 +45,7 @@ void main() async {
   setupDI();
 
   final initialLocale = await LocaleService.resolveLocale();
+  await getIt<AuthCubit>().restoreSession();
 
   runApp(
     MultiBlocProvider(
@@ -63,7 +66,10 @@ void main() async {
         BlocProvider(create: (_) => getIt<TripCubit>()),
         BlocProvider(create: (_) => getIt<BusCubit>()),
         BlocProvider(create: (_) => getIt<WalletCubit>()),
-        BlocProvider(create:  (_) => getIt<ScanCubit>()),
+        BlocProvider(create: (_) => getIt<ScanCubit>()),
+       BlocProvider.value(
+  value: getIt<ActiveTripCubit>(),
+),
 
         BlocProvider(create: (_) => getIt<LocationCubit>()),
       ],
@@ -71,5 +77,4 @@ void main() async {
     ),
   );
 
-  await getIt<AuthCubit>().restoreSession();
 }

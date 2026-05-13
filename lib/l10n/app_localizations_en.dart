@@ -560,4 +560,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get select_amount => 'Select an amount';
+
+  @override
+  String get activeTripBanner => 'You have an active trip in progress';
+
+  @override
+  String get tripFinishCurrentFirst => 'Please finish your current trip first';
 }

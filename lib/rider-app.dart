@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:rider_app/app_gate.dart';
 import 'package:rider_app/core/app_router.dart';
 import 'package:rider_app/core/app_theme.dart';
@@ -10,7 +9,6 @@ import 'package:rider_app/cubit/main/theme_cubit.dart';
 import 'package:rider_app/features/Feedback/flash_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/l10n/app_localizations.dart';
-
 
 class RiderApp extends StatelessWidget {
   final Locale initialLocale;
@@ -25,7 +23,6 @@ class RiderApp extends StatelessWidget {
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
-
       builder: (context, child) {
         return BlocBuilder<LocaleCubit, Locale>(
           builder: (context, locale) {
@@ -37,9 +34,8 @@ class RiderApp extends StatelessWidget {
                       data: MediaQuery.of(context).copyWith(
                         textScaler: TextScaler.linear(textScale),
                       ),
-
                       child: MaterialApp(
-                        title: 'BusCo Rider',
+                        
                         debugShowCheckedModeBanner: false,
 
                         theme: AppTheme.light,
@@ -55,11 +51,10 @@ class RiderApp extends StatelessWidget {
                         supportedLocales:
                             AppLocalizations.supportedLocales,
 
-                        builder: (context, child) {
-                          return FlashBar(child: child!);
-                        },
+                       builder: (context, child) {
+  return FlashBar(child: child!);
+},
 
-                        // IMPORTANT: keep AppGate here ONLY
                         home: const AppGate(),
                       ),
                     );

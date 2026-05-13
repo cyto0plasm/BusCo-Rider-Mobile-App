@@ -1,6 +1,5 @@
 class PassengerModel {
-  final String  profileId;        // profiles.id (uuid)
-  final int?    legacyUserId;     // users.user_id (int) — bridge to wallet/history
+  final String  profileId;
   final String  name;
   final String  email;
   final String  phone;
@@ -12,11 +11,10 @@ class PassengerModel {
   final int     countTripsDaily;
   final int?    idBusPreferred;
   final String? createdAt;
-  final String? walletUpdatedAt;
+  final String? walletLastUpdated;
 
   const PassengerModel({
     required this.profileId,
-    this.legacyUserId,
     required this.name,
     required this.email,
     required this.phone,
@@ -28,42 +26,49 @@ class PassengerModel {
     this.countTripsDaily = 0,
     this.idBusPreferred,
     this.createdAt,
-    this.walletUpdatedAt,
+    this.walletLastUpdated,
   });
 
-  factory PassengerModel.fromJson(Map<String, dynamic> j) => PassengerModel(
-    profileId:       (j['profile_id'] ?? j['id'])?.toString() ?? '',
-    legacyUserId:    j['user_id'] as int?,
-    name:            (j['name'] ?? '').toString(),
-    email:           (j['email'] ?? '').toString(),
-    phone:           (j['phone'] ?? '').toString(),
-    avatarUrl:       j['avatar_url']?.toString(),
-    tokenMobile:     j['token_mobile']?.toString(),
-    walletId:        j['wallet_id'] as int?,
-    balance:         j['balance'] != null ? (j['balance'] as num).toDouble() : null,
-    currency:        j['currency']?.toString(),
-    countTripsDaily: (j['count_trips_daily'] as int?) ?? 0,
-    idBusPreferred:  j['id_bus_preferred'] as int?,
-    createdAt:       j['created_at']?.toString(),
-    walletUpdatedAt: j['wallet_updated_at']?.toString(),
-  );
+  factory PassengerModel.fromJson(Map<String, dynamic> j) {
+    // wallet is joined as a nested map under 'wallets'
+   final raw = j['wallets'];
+final w = raw is List ? (raw.isNotEmpty ? raw.first as Map<String, dynamic> : null)
+        : raw as Map<String, dynamic>?;
+
+    return PassengerModel(
+      profileId:        (j['id'] ?? j['profile_id'])?.toString() ?? '',
+      name:             (j['name'] ?? '').toString(),
+      email:            (j['email'] ?? '').toString(),
+      phone:            (j['phone'] ?? '').toString(),
+      avatarUrl:        j['avatar_url']?.toString(),
+      tokenMobile:      j['token_mobile']?.toString(),
+      walletId:         w?['wallet_id'] as int?,
+      balance:          w?['balance'] != null ? (w!['balance'] as num).toDouble() : null,
+      currency:         w?['currency']?.toString(),
+      countTripsDaily:  (j['count_trips_daily'] as int?) ?? 0,
+      idBusPreferred:   j['id_bus_preferred'] as int?,
+      createdAt:        j['created_at']?.toString(),
+      walletLastUpdated: w?['last_updated']?.toString(),
+    );
+  }
 
   Map<String, dynamic> toJson() => {
-    'profile_id':        profileId,
-    'user_id':           legacyUserId,
-    'name':              name,
-    'email':             email,
-    'phone':             phone,
-    'avatar_url':        avatarUrl,
-    'token_mobile':      tokenMobile,
-    'wallet_id':         walletId,
-    'balance':           balance,
-    'currency':          currency,
-    'count_trips_daily': countTripsDaily,
-    'id_bus_preferred':  idBusPreferred,
-    'created_at':        createdAt,
-    'wallet_updated_at': walletUpdatedAt,
-  };
+  'id':                profileId,
+  'name':              name,
+  'email':             email,
+  'phone':             phone,
+  'avatar_url':        avatarUrl,
+  'token_mobile':      tokenMobile,
+  'count_trips_daily': countTripsDaily,
+  'id_bus_preferred':  idBusPreferred,
+  'created_at':        createdAt,
+  'wallets': walletId != null ? {
+    'wallet_id':    walletId,
+    'balance':      balance,
+    'currency':     currency,
+    'last_updated': walletLastUpdated,
+  } : null,
+};
 
   PassengerModel copyWith({
     String? name,
@@ -73,27 +78,25 @@ class PassengerModel {
     String? tokenMobile,
     double? balance,
   }) => PassengerModel(
-    profileId:       profileId,
-    legacyUserId:    legacyUserId,
-    name:            name ?? this.name,
-    email:           email ?? this.email,
-    phone:           phone ?? this.phone,
-    avatarUrl:       avatarUrl ?? this.avatarUrl,
-    tokenMobile:     tokenMobile ?? this.tokenMobile,
-    walletId:        walletId,
-    balance:         balance ?? this.balance,
-    currency:        currency,
-    countTripsDaily: countTripsDaily,
-    idBusPreferred:  idBusPreferred,
-    createdAt:       createdAt,
-    walletUpdatedAt: walletUpdatedAt,
+    profileId:        profileId,
+    name:             name ?? this.name,
+    email:            email ?? this.email,
+    phone:            phone ?? this.phone,
+    avatarUrl:        avatarUrl ?? this.avatarUrl,
+    tokenMobile:      tokenMobile ?? this.tokenMobile,
+    walletId:         walletId,
+    balance:          balance ?? this.balance,
+    currency:         currency,
+    countTripsDaily:  countTripsDaily,
+    idBusPreferred:   idBusPreferred,
+    createdAt:        createdAt,
+    walletLastUpdated: walletLastUpdated,
   );
 
-  bool get hasWallet    => walletId != null;
-  bool get hasLegacyLink => legacyUserId != null;
+  bool get hasWallet => walletId != null;
 
   String get formattedBalance =>
-      '${currency ?? 'EGP'} ${balance?.toStringAsFixed(2) ?? '0.00'}';
+      '${currency?.trim() ?? 'EGP'} ${balance?.toStringAsFixed(2) ?? '0.00'}';
 
   String get initials {
     final parts = name.trim().split(' ');

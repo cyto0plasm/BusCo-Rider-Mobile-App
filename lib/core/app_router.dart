@@ -37,11 +37,7 @@ class AppRouter {
       case AppRoutes.scan:
         return MaterialPageRoute(builder: (_) => const ScanScreen());
 
-      case AppRoutes.activeTrip:
-        final args = settings.arguments as ActiveTripArgs;
-        return MaterialPageRoute(
-          builder: (_) => ActiveTripScreen(args: args),
-        );
+      case AppRoutes.activeTrip:  return MaterialPageRoute(    builder: (_) => const ActiveTripScreen(),  );
         case AppRoutes.notifs:
   return MaterialPageRoute(builder: (_) => const NotificationsScreen());
 

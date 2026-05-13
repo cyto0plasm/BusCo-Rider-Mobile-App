@@ -11,7 +11,7 @@ class AuthRepository {
 
   PassengerModel? get currentUser => _service.currentUser;
   Future<void> restoreSession() => _service.restoreSession();
-
+Future<void> ensureSessionReady() => _service.ensureSessionReady();
 
   // ─── Login ────────────────────────────────────────────────────────────────
 

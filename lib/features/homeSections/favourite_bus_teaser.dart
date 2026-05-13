@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rider_app/cubit/bus/bus_cubit.dart';
-
 import 'package:rider_app/features/busses/select_bus_screen.dart';
 import 'package:rider_app/features/widgets/shared_widgets.dart';
 import 'package:rider_app/l10n/app_localizations.dart';
@@ -14,16 +13,21 @@ class FavouriteBusTeaser extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<BusCubit, BusState>(
-  buildWhen: (prev, curr) => prev.preferredBus != curr.preferredBus,
-  builder: (context, state) {
-    final bus = state.preferredBus;
+      buildWhen: (prev, curr) {
+        final prevBus = prev is BusLoaded ? prev.preferredBus : null;
+        final currBus = curr is BusLoaded ? curr.preferredBus : null;
+        return prevBus != currBus;
+      },
+      builder: (context, state) {
+        final bus = state is BusLoaded ? state.preferredBus : null;
 
         return AppCard(
-           onTap: () => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => const SelectBusScreen()),
-  ),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SelectBusScreen()),
+          ),
           child: Row(
             children: [
               Container(
@@ -43,9 +47,7 @@ class FavouriteBusTeaser extends StatelessWidget {
                   size: 26.r,
                 ),
               ),
-
               SizedBox(width: 14.w),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +71,6 @@ class FavouriteBusTeaser extends StatelessWidget {
                   ],
                 ),
               ),
-
               Icon(
                 Icons.arrow_forward_ios,
                 color: colors.onSurface.withValues(alpha: 0.3),

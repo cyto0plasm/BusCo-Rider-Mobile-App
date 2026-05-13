@@ -23,12 +23,11 @@ class BusModel {
     busId:           j['bus_id'] as int,
     numberBus:       j['number_bus'].toString(),
     numberLine:      j['number_line'].toString(),
-    status:          j['status'].toString(),
+    status:          j['status']?.toString() ?? '',
     gpsLat:          j['gps_lat'] != null ? double.tryParse(j['gps_lat'].toString()) : null,
     gpsLng:          j['gps_lng'] != null ? double.tryParse(j['gps_lng'].toString()) : null,
     currentTripId:   j['current_trip_id'] as int?,
     countTodayTrips: (j['count_today_trips'] as int?) ?? 0,
   );
-
   bool get isActive => status == 'ACTIVE';
 }

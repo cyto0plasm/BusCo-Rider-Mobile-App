@@ -8,6 +8,8 @@ class LocationCubit extends Cubit<LocationState> {
   LocationCubit(this.repo) : super(const LocationState());
 
   Future<void> loadLocation() async {
+      if (state.loading || state.lat != null) return;
+
   print("STEP 1: loadLocation called");
 
   emit(state.copyWith(loading: true, error: null));

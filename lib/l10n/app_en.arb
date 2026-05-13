@@ -305,7 +305,11 @@
   "credit_card": "Credit / Debit card",
   "fawry": "Fawry",
   "secured_by": "Secured by Paymob",
-  "select_amount": "Select an amount"
+  "select_amount": "Select an amount",
+  
+  "activeTripBanner": "You have an active trip in progress",
+    "tripFinishCurrentFirst": "Please finish your current trip first"
+
 
 
 

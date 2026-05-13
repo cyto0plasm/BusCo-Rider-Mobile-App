@@ -12,11 +12,11 @@ class WalletModel {
   });
 
   factory WalletModel.fromJson(Map<String, dynamic> j) => WalletModel(
-    walletId:    j['wallet_id'] as int,
-    balance:     (j['balance'] as num).toDouble(),
-    currency:    j['currency'] as String,
-    lastUpdated: j['wallet_updated_at'] != null
-        ? DateTime.parse(j['wallet_updated_at'] as String)
-        : null,
-  );
+        walletId: j['wallet_id'] as int,
+        balance: (j['balance'] as num).toDouble(),
+        currency: j['currency'] as String,
+        lastUpdated: j['last_updated'] != null
+            ? DateTime.parse(j['last_updated'] as String)
+            : null,
+      );
 }

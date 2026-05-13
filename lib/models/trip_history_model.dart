@@ -1,7 +1,7 @@
 class TripHistoryModel {
   final int historyId;
   final int tripId;
-  final int? cardId; //  FIXED (nullable)
+  final int? cardId;
   final double fareCharged;
   final double? distanceKm;
   final DateTime boardedAt;
@@ -23,13 +23,10 @@ class TripHistoryModel {
 
   factory TripHistoryModel.fromJson(Map<String, dynamic> j) {
     return TripHistoryModel(
-      historyId: j['history_id'] as int,
-      tripId: j['trip_id'] as int,
-
-      // 🔥 FIX: safe cast
-      cardId: j['card_id'] == null
-          ? null
-          : (j['card_id'] as num).toInt(),
+      // safe num → int casts (Supabase can return bigint as different num subtypes)
+      historyId: (j['history_id'] as num).toInt(),
+      tripId: (j['trip_id'] as num).toInt(),
+      cardId: j['card_id'] == null ? null : (j['card_id'] as num).toInt(),
 
       fareCharged: (j['fare_charged'] as num).toDouble(),
 

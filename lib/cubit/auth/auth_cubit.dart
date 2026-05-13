@@ -54,9 +54,11 @@ class AuthCubit extends Cubit<AuthState> {
 //   emit(AuthError(e.toString()));
 // }
 
-  catch (e) {
-    emit(AuthError('Something went wrong. Please try again.'));
-  } 
+  catch (e, stack) {
+  debugPrint('❌ LOGIN ERROR: $e');
+  debugPrint('📍 STACK TRACE: $stack');
+  emit(AuthError(e.toString()));
+}
   finally {
     loader.hide(); // ALWAYS runs
   }
@@ -105,13 +107,18 @@ Future<void> logout() async {
 // ─── Restore session on app launch ───────────────────────────────────────
 Future<void> restoreSession() async {
   emit(AuthRestoring());
+
+  await _repository.ensureSessionReady();
+
+  await Future.delayed(const Duration(milliseconds: 100)); // small sync buffer
+
   await _repository.restoreSession();
+
   final user = _repository.currentUser;
-  if (user != null) {
-    emit(AuthSuccess(user: user));
-  } else {
-    emit(AuthUnauthenticated()); // was AuthInitial
-  }
+
+  emit(user != null
+      ? AuthSuccess(user: user)
+      : AuthUnauthenticated());
 }
 
   // ─── Reset Password ───────────────────────────────────────────────────────

@@ -37,7 +37,12 @@ class ProfileCubit extends Cubit<ProfileState> {
             ), tripHistory: [], isTripsLoading: false,
           ),
         );
-
+void clearMessages() {
+  emit(state.copyWith(
+    successMessage: null,
+    errorMessage: null,
+  ));
+}
   // ───────────────── LOAD PROFILE ─────────────────
 
  Future<void> loadProfile() async {

@@ -29,9 +29,6 @@ class ProfileRepository {
       _service.updatePushToken(profileId, token);
 
 
-  Future<void> linkProfileToUser(String profileId, int legacyUserId) =>
-      _service.linkProfileToUser(profileId, legacyUserId);
-
 
 
 }

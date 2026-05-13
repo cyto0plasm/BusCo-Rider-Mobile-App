@@ -21,11 +21,18 @@ class ScanPreview extends ScanState {
   final double fare;
   final double balance;
 
+  final int? cardId;
+  final String? numberBus;
+  final String? numberLine;
+
   const ScanPreview({
     required this.tripId,
     required this.message,
     required this.fare,
     required this.balance,
+    this.cardId,
+    this.numberBus,
+    this.numberLine,
   });
 }
 
@@ -33,13 +40,22 @@ class ScanSuccess extends ScanState {
   final String message;
   final double fare;
   final double balance;
-  final int historyId; // 👈 needed for alight
+  final int historyId;
+
+  final int? tripId;
+  final int? cardId;
+  final String? numberBus;
+  final String? numberLine;
 
   const ScanSuccess({
     required this.message,
     required this.fare,
     required this.balance,
     required this.historyId,
+    this.tripId,
+    this.cardId,
+    this.numberBus,
+    this.numberLine,
   });
 }
 

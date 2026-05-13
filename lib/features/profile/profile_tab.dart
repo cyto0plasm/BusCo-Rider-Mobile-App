@@ -8,6 +8,7 @@ import 'package:rider_app/cubit/feedback/flash_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_state.dart';
+import 'package:rider_app/features/homeSections/favourite_bus_teaser.dart';
 import 'package:rider_app/features/settings/settings_screen.dart';
 import 'package:rider_app/l10n/app_localizations.dart';
 
@@ -34,12 +35,15 @@ void initState() {
       cubit.show();
     }
   });
-
+bool _loaded = false;
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-    context.read<ProfileCubit>().loadProfile();
-    context.read<ProfileCubit>().loadCard();
-  });
+  if (!mounted || _loaded) return;
+
+  _loaded = true;
+
+  context.read<ProfileCubit>().loadProfile();
+  context.read<ProfileCubit>().loadCard();
+});
 }
   @override
   void dispose() {
@@ -69,85 +73,138 @@ void initState() {
       ),
 
       body: BlocListener<ProfileCubit, ProfileState>(
-        listener: (context, state) {
-          if (state.successMessage != null) {
-            context.read<FlashCubit>().success(state.successMessage!);
-          } else if (state.errorMessage != null) {
-            context.read<FlashCubit>().error(state.errorMessage!);
-          }
+  listenWhen: (previous, current) {
+    return previous.successMessage != current.successMessage ||
+        previous.errorMessage != current.errorMessage;
+  },
+  listener: (context, state) {
+    if (state.successMessage != null &&
+        state.successMessage!.isNotEmpty) {
+      context.read<FlashCubit>().success(
+            state.successMessage!,
+          );
+
+      // consume message safely
+      Future.microtask(() {
+        if (context.mounted) {
+          context.read<ProfileCubit>().clearMessages();
+        }
+      });
+    }
+
+    if (state.errorMessage != null &&
+        state.errorMessage!.isNotEmpty) {
+      context.read<FlashCubit>().error(
+            state.errorMessage!,
+          );
+
+      // consume message safely
+      Future.microtask(() {
+        if (context.mounted) {
+          context.read<ProfileCubit>().clearMessages();
+        }
+      });
+    }
+  },
+
+  child: BlocBuilder<ProfileCubit, ProfileState>(
+    builder: (context, state) {
+      if (state.isProfileLoading) {
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      }
+
+      return RefreshIndicator(
+        onRefresh: () async {
+          await context.read<ProfileCubit>().loadProfile();
+          await context.read<ProfileCubit>().loadCard();
         },
 
-        child: BlocBuilder<ProfileCubit, ProfileState>(
-          builder: (context, state) {
-            if (state.isProfileLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        child: ListView(
+          controller: _controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.paddingH,
+          ).copyWith(bottom: 100),
 
-            return RefreshIndicator(
-              onRefresh: () async {
-                await context.read<ProfileCubit>().loadProfile();
-                await context.read<ProfileCubit>().loadCard();
-              },
+          children: [
+            const SizedBox(height: 20),
+            _buildAvatar(context, state),
+            const SizedBox(height: 32),
 
-              child: ListView(
-                controller: _controller,
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-  horizontal: AppDimens.paddingH,
-).copyWith(bottom: 100),
+            _buildSectionHeader(
+              context,
+              l10n.profileAccountInfo,
+            ),
 
-                children: [
-                  const SizedBox(height: 20),
-                  _buildAvatar(context, state),
-                  const SizedBox(height: 32),
-
-                  _buildSectionHeader(context, l10n.profileAccountInfo),
-                  _buildActionTile(
-                    context,
-                    icon: Icons.person_outline,
-                    label: l10n.profileFullName,
-                    value: state.user.name,
-                    onTap: () =>
-                        _showEditSheet(context, l10n.profileTitle, state.user.name),
-                  ),
-
-                  _buildActionTile(
-                    context,
-                    icon: Icons.email_outlined,
-                    label: l10n.profileEmail,
-                    value: state.user.email,
-                    onTap: () =>
-                        _showEditSheet(context, l10n.profileEmail, state.user.email),
-                  ),
-
-                  _buildActionTile(
-                    context,
-                    icon: Icons.phone_outlined,
-                    label: l10n.profilePhone,
-                    value: state.user.phone,
-                    onTap: () =>
-                        _showEditSheet(context, l10n.profilePhone, state.user.phone),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  _buildSectionHeader(context, l10n.profileTransitCard),
-                  _buildCardSection(context, state),
-
-                  if (state.user.hasWallet) ...[
-                    const SizedBox(height: 32),
-                    _buildSectionHeader(context, l10n.profileWallet),
-                    _buildWalletTile(context, state),
-                  ],
-
-                  const SizedBox(height: 32),
-                ],
+            _buildActionTile(
+              context,
+              icon: Icons.person_outline,
+              label: l10n.profileFullName,
+              value: state.user.name,
+              onTap: () => _showEditSheet(
+                context,
+                l10n.profileTitle,
+                state.user.name,
               ),
-            );
-          },
+            ),
+
+            _buildActionTile(
+              context,
+              icon: Icons.email_outlined,
+              label: l10n.profileEmail,
+              value: state.user.email,
+              onTap: () => _showEditSheet(
+                context,
+                l10n.profileEmail,
+                state.user.email,
+              ),
+            ),
+
+            _buildActionTile(
+              context,
+              icon: Icons.phone_outlined,
+              label: l10n.profilePhone,
+              value: state.user.phone,
+              onTap: () => _showEditSheet(
+                context,
+                l10n.profilePhone,
+                state.user.phone,
+              ),
+            ),
+
+            const SizedBox(height: 32),
+
+            _buildSectionHeader(
+              context,
+              l10n.profileTransitCard,
+            ),
+
+            _buildCardSection(context, state),
+
+            if (state.user.hasWallet) ...[
+              const SizedBox(height: 32),
+
+              _buildSectionHeader(
+                context,
+                l10n.profileWallet,
+              ),
+
+              _buildWalletTile(context, state),
+            ],
+                        const SizedBox(height: 32),
+
+            const FavouriteBusTeaser(),                           // ← add to here
+
+
+            const SizedBox(height: 32),
+          ],
         ),
-      ),
-    );
+      );
+    },
+  ),
+),   );
   
 }
 

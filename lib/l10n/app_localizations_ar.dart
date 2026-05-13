@@ -559,4 +559,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get select_amount => 'اختر مبلغ';
+
+  @override
+  String get activeTripBanner => 'لديك رحلة نشطة قيد التنفيذ';
+
+  @override
+  String get tripFinishCurrentFirst => 'من فضلك أنهِ الرحلة الحالية أولاً';
 }

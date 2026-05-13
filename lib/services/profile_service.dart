@@ -18,11 +18,13 @@ class ProfileService {
   // Queries vw_passenger — returns profile + wallet in one call
   Future<PassengerModel> getProfile(String profileId) async {
     try {
-      final data = await _db
-          .from('vw_passenger')
-          .select()
-          .eq('profile_id', profileId)
-          .maybeSingle();
+     final data = await _db
+    .from('profiles')
+    .select('*, wallets(wallet_id, balance, currency, last_updated)')
+    .eq('id', profileId)
+    .maybeSingle();
+
+debugPrint('🔍 raw profile data: $data'); // ADD THIS
 
       if (data == null) {
         throw ProfileException('Profile not found for id: $profileId');
@@ -90,19 +92,8 @@ class ProfileService {
     }
   }
 
-  /// Links an existing users row to a profile — call once on first sign-in
-  Future<void> linkProfileToUser(String profileId, int legacyUserId) async {
-    try {
-      await _db
-          .from('users')
-          .update({'profile_id': profileId})
-          .eq('user_id', legacyUserId);
-    } on PostgrestException catch (e) {
-      throw ProfileException(e.message);
-    }
-  }
 
-
+  
 
 
 }

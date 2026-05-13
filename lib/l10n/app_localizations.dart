@@ -1159,6 +1159,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select an amount'**
   String get select_amount;
+
+  /// No description provided for @activeTripBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an active trip in progress'**
+  String get activeTripBanner;
+
+  /// No description provided for @tripFinishCurrentFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please finish your current trip first'**
+  String get tripFinishCurrentFirst;
 }
 
 class _AppLocalizationsDelegate

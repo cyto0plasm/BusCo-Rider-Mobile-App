@@ -70,7 +70,6 @@ class _TripsTabState extends State<TripsTab> {
     if (!(tripCubit.state as TripLoaded).hasMore) return;
 
     final passenger = context.read<ProfileCubit>().state.user;
-    if (passenger == null) return;
     await tripCubit.loadMoreTrips();
   }
 

@@ -19,7 +19,7 @@ class AppTheme {
     ),
 
     scaffoldBackgroundColor: AppColors.lightBackground,
-    dividerColor: Color(0x1A2A3540),
+    dividerColor: const Color(0x1A2A3540),
     fontFamily: 'YourFont',
   );
 
@@ -40,7 +40,7 @@ class AppTheme {
     ),
 
     scaffoldBackgroundColor: AppColors.darkBackground,
-    dividerColor: Color(0x1AFFFFFF),
+    dividerColor: const Color(0x1AFFFFFF),
     fontFamily: 'YourFont',
   );
 }

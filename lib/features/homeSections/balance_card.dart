@@ -4,9 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/profile/profile_state.dart';
-import 'package:rider_app/features/wallet/top_up_screen.dart';
 import 'package:rider_app/features/widgets/shared_widgets.dart';
 import 'package:rider_app/l10n/app_localizations.dart';
+import 'package:rider_app/features/widgets/masked_balance.dart';
 
 class BalanceCard extends StatelessWidget {
   const BalanceCard({super.key});
@@ -48,10 +48,11 @@ class BalanceCard extends StatelessWidget {
                     SizedBox(height: 5.h),
 
                     // Balance / no-wallet
-                    hasWallet
-                        ? Text(
-                            state.user.formattedBalance,
-                            style: textTheme.headlineSmall!.copyWith(
+                     hasWallet
+                        ? MaskedBalance(
+                            profileId: state.user.profileId,
+                            formattedBalance: state.user.formattedBalance,
+                            textStyle: textTheme.headlineSmall!.copyWith(
                               fontWeight: FontWeight.w800,
                               color: colors.onSurface,
                               height: 1.1,
@@ -67,50 +68,51 @@ class BalanceCard extends StatelessWidget {
                     SizedBox(height: 14.h),
 
                     // Top-up button
-                    GestureDetector(
-                      onTap: hasWallet
-                          ? () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const TopUpScreen(),
-                                ),
-                              )
-                          : null,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        height: 36.h,
-                        padding: EdgeInsets.symmetric(horizontal: 14.w),
-                        decoration: BoxDecoration(
-                          color: hasWallet
-                              ? colors.primary
-                              : colors.onSurface.withValues(alpha: 0.07),
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.add_rounded,
-                              size: 15.r,
-                              color: hasWallet
-                                  ? colors.onPrimary
-                                  : colors.onSurface.withValues(alpha: 0.25),
-                            ),
-                            SizedBox(width: 5.w),
-                            Text(
-                              l10n.walletTopUp,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: hasWallet
-                                    ? colors.onPrimary
-                                    : colors.onSurface.withValues(alpha: 0.25),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    // GestureDetector(
+                    //   onTap: hasWallet
+                    //       ? () => Navigator.push(
+                    //             context,
+                    //             MaterialPageRoute(
+                    //               builder: (_) => const TopUpScreen(),
+                    //             ),
+                    //           )
+                    //       : null,
+                    //   child: AnimatedContainer(
+                    //     duration: const Duration(milliseconds: 180),
+                    //     height: 36.h,
+                    //     padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    //     decoration: BoxDecoration(
+                    //       color: hasWallet
+                    //           ? colors.primary
+                    //           : colors.onSurface.withValues(alpha: 0.07),
+                    //       borderRadius: BorderRadius.circular(10.r),
+                    //     ),
+                    //     child: Row(
+                    //       mainAxisSize: MainAxisSize.min,
+                    //       children: [
+                    //         Icon(
+                    //           Icons.add_rounded,
+                    //           size: 15.r,
+                    //           color: hasWallet
+                    //               ? colors.onPrimary
+                    //               : colors.onSurface.withValues(alpha: 0.25),
+                    //         ),
+                    //         SizedBox(width: 5.w),
+                    //         Text(
+                    //           l10n.walletTopUp,
+                    //           style: TextStyle(
+                    //             fontSize: 12.sp,
+                    //             fontWeight: FontWeight.w600,
+                    //             color: hasWallet
+                    //                 ? colors.onPrimary
+                    //                 : colors.onSurface.withValues(alpha: 0.25),
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
+                  
                   ],
                 ),
               ),

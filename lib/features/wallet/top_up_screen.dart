@@ -7,7 +7,6 @@ import 'package:rider_app/core/ui_constants.dart';
 import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/wallet/wallet_cubit.dart';
 import 'package:rider_app/cubit/wallet/wallet_state.dart';
-import 'package:rider_app/l10n/app_localizations.dart';
 
 enum _PayMethod { card, fawry }
 

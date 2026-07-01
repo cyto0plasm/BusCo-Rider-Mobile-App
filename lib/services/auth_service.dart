@@ -15,31 +15,33 @@ class AuthService {
   PassengerModel? get currentUser => _cachedUser;
 
   // ─── Restore session from disk ────────────────────────────────────────────
-  Future<void> ensureSessionReady() async {
+Future<void> ensureSessionReady() async {
   final session = _db.auth.currentSession;
-
   if (session == null) return;
 
-  await _db.auth.refreshSession();
+  try {
+    await _db.auth.refreshSession();
+  } catch (e) {
+    debugPrint('⚠️ Session refresh failed: $e');
+  }
 }
- Future<void> restoreSession() async {
-  // 1. Restore Supabase session FIRST (critical)
-  final session = _db.auth.currentSession;
 
+Future<void> restoreSession() async {
+  final session = _db.auth.currentSession;
   if (session == null) return;
 
-  await _db.auth.refreshSession();
+  try {
+    await _db.auth.refreshSession();
+  } catch (e) {
+    debugPrint('⚠️ restoreSession refresh failed: $e');
+    // continue with existing session if any
+  }
 
-  // 2. Restore local cache
   final passenger = await UserStorage.get();
   if (passenger == null) return;
 
   _cachedUser = passenger;
-
-  // 3. Ensure sync (important for RPC)
-  await ensureSessionReady();
 }
-
   // ─── Login ────────────────────────────────────────────────────────────────
   Future<PassengerModel> login({
     required String email,

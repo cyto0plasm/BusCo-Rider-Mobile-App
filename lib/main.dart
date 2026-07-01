@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:rider_app/cubit/home/home_bootstrap_cubit.dart';
 import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/scan/scan_cubit.dart';
@@ -27,7 +28,6 @@ import 'package:rider_app/rider-app.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  
   await dotenv.load(fileName: '.env');
 
   await Supabase.initialize(
@@ -45,36 +45,34 @@ void main() async {
   setupDI();
 
   final initialLocale = await LocaleService.resolveLocale();
-  await getIt<AuthCubit>().restoreSession();
 
   runApp(
     MultiBlocProvider(
       providers: [
-        // ── Core ──────────────────────────────
         BlocProvider(create: (_) => getIt<AuthCubit>()),
         BlocProvider(create: (_) => getIt<ThemeCubit>()),
         BlocProvider(create: (_) => getIt<LocaleCubit>()),
         BlocProvider(create: (_) => getIt<TextScaleCubit>()),
         BlocProvider(create: (_) => getIt<LoaderCubit>()),
         BlocProvider(create: (_) => getIt<NavCubit>()),
+        BlocProvider(create: (_) => getIt<HomeBootstrapCubit>()),
+
+
         BlocProvider(create: (_) => getIt<BottomBarVisibilityCubit>()),
         BlocProvider(create: (_) => getIt<FlashCubit>()),
         BlocProvider(create: (_) => getIt<NotificationCubit>()),
-
-        // ── Features ──────────────────────────
         BlocProvider(create: (_) => getIt<ProfileCubit>()),
         BlocProvider(create: (_) => getIt<TripCubit>()),
         BlocProvider(create: (_) => getIt<BusCubit>()),
         BlocProvider(create: (_) => getIt<WalletCubit>()),
         BlocProvider(create: (_) => getIt<ScanCubit>()),
-       BlocProvider.value(
-  value: getIt<ActiveTripCubit>(),
-),
-
+        BlocProvider.value(value: getIt<ActiveTripCubit>()),
         BlocProvider(create: (_) => getIt<LocationCubit>()),
       ],
       child: RiderApp(initialLocale: initialLocale),
     ),
   );
 
+  // restore session after app is running
+  await getIt<AuthCubit>().restoreSession();
 }

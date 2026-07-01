@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:rider_app/core/ui_constants.dart';
-import '../../core/app_constants.dart';
 
 class AppButton extends StatelessWidget {
   const AppButton({

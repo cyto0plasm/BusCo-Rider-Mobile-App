@@ -45,9 +45,9 @@ class WalletService {
   }
 }
   Map<String, dynamic> _normalize(dynamic res) {
-    if (res == null) throw WalletException('No response from server');
+    if (res == null) throw const WalletException('No response from server');
     if (res is List) {
-      if (res.isEmpty) throw WalletException('Empty response');
+      if (res.isEmpty) throw const WalletException('Empty response');
       return Map<String, dynamic>.from(res.first as Map);
     }
     if (res is Map) return Map<String, dynamic>.from(res);

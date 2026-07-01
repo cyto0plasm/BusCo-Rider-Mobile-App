@@ -71,7 +71,6 @@ class _ActiveTripScreenState extends State<ActiveTripScreen>
     if (confirmed != true || !mounted) return;
     await context.read<ActiveTripCubit>().alight(
           historyId: historyId,
-          distanceKm: 0.0,
           exitLat: null,
           exitLng: null,
         );
@@ -318,46 +317,63 @@ class _ActiveTripScreenState extends State<ActiveTripScreen>
                       const SizedBox(height: 10),
 
                       // ── Journey Timeline ─────────────────────────────────
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: surface,
-                          borderRadius: BorderRadius.circular(AppDimens.radiusCard),
-                          border: Border.all(color: divider),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Journey',
-                                style: AppTextStyles.sectionTitle(context).copyWith(color: text)),
-                            const SizedBox(height: 16),
-                            _TimelineRow(
-                              isDark: isDark,
-                              icon: Icons.login_rounded,
-                              label: 'Boarded',
-                              value: trip.boardedAt != null ? _fmt(trip.boardedAt!) : 'Just now',
-                              active: true,
-                              isFirst: true,
-                            ),
-                            _TimelineRow(
-                              isDark: isDark,
-                              icon: Icons.more_horiz_rounded,
-                              label: 'In transit',
-                              value: _elapsedLabel,
-                              active: true,
-                            ),
-                            _TimelineRow(
-                              isDark: isDark,
-                              icon: Icons.flag_rounded,
-                              label: 'Destination',
-                              value: _dash(trip.nextStop),
-                              active: false,
-                              isLast: true,
-                            ),
-                          ],
-                        ),
-                      ),
+                    Container(
+  padding: const EdgeInsets.all(20),
+  decoration: BoxDecoration(
+    color: surface,
+    borderRadius: BorderRadius.circular(AppDimens.radiusCard),
+    border: Border.all(color: divider),
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('Route',
+              style: AppTextStyles.sectionTitle(context).copyWith(color: text)),
+          Text(_elapsedLabel,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.success,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              )),
+        ],
+      ),
+      const SizedBox(height: 16),
+      if (trip.stops.isEmpty)
+        _TimelineRow(
+          isDark: isDark,
+          icon: Icons.more_horiz_rounded,
+          label: 'In transit',
+          value: trip.nextStop ?? '—',
+          active: true,
+          isFirst: true,
+          isLast: true,
+        )
+      else
+        ...trip.stops.asMap().entries.map((entry) {
+          final i = entry.key;
+          final stop = entry.value;
+          final isPassed = stop.status == 'PASSED';
+          final isCurrent = stop.status == 'CURRENT';
+          final isFirst = i == 0;
+          final isLast = i == trip.stops.length - 1;
 
+          return _MetroStop(
+            isDark: isDark,
+            name: stop.name,
+            isPassed: isPassed,
+            isCurrent: isCurrent,
+            isFirst: isFirst,
+            isLast: isLast,
+            passedAt: stop.passedAt,
+          );
+        }),
+    ],
+  ),
+),
                       const SizedBox(height: 20),
 
                       // ── Alight Button ────────────────────────────────────
@@ -399,9 +415,10 @@ class _ActiveTripScreenState extends State<ActiveTripScreen>
     );
   }
 
-  String _fmt(DateTime dt) =>
-      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-
+String _fmt(DateTime dt) {
+  final local = dt.toLocal();
+  return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+}
   String _dash(String? v) {
     final t = v?.trim();
     return (t == null || t.isEmpty) ? '—' : t;
@@ -580,7 +597,8 @@ class _AlightSheet extends StatelessWidget {
                 style: AppTextStyles.pageTitle(context).copyWith(color: text)),
             const SizedBox(height: 8),
             Text(
-              'Your fare will be calculated based on\ndistance and deducted from your wallet.',
+              'You will be marked as alighted.\nYour fare was already paid at boarding.',
+
               textAlign: TextAlign.center,
               style: AppTextStyles.muted(context).copyWith(color: muted),
             ),
@@ -621,6 +639,135 @@ class _AlightSheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MetroStop extends StatelessWidget {
+  const _MetroStop({
+    required this.isDark,
+    required this.name,
+    required this.isPassed,
+    required this.isCurrent,
+    required this.isFirst,
+    required this.isLast,
+    this.passedAt,
+  });
+
+  final bool isDark;
+  final String name;
+  final bool isPassed;
+  final bool isCurrent;
+  final bool isFirst;
+  final bool isLast;
+  final DateTime? passedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = isDark ? AppColors.darkText : AppColors.lightText;
+    final muted = isDark ? AppColors.darkMutedText : AppColors.lightMutedText;
+
+    final Color dotColor = isPassed
+        ? AppColors.success
+        : isCurrent
+            ? AppColors.warning
+            : muted.withOpacity(0.4);
+
+    final Color lineColor = isPassed
+        ? AppColors.success.withOpacity(0.5)
+        : AppColors.divider(context);
+
+    final Color nameColor = isPassed || isCurrent ? text : muted;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 32,
+            child: Column(
+              children: [
+                if (!isFirst)
+                  Expanded(
+                    child: Center(
+                      child: Container(width: 2, color: lineColor),
+                    ),
+                  ),
+                Container(
+                  width: isCurrent ? 16 : 12,
+                  height: isCurrent ? 16 : 12,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                    border: isCurrent
+                        ? Border.all(color: AppColors.warning, width: 2)
+                        : null,
+                    boxShadow: isCurrent
+                        ? [
+                            BoxShadow(
+                              color: AppColors.warning.withOpacity(0.4),
+                              blurRadius: 6,
+                              spreadRadius: 2,
+                            )
+                          ]
+                        : null,
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Center(
+                      child: Container(width: 2, color: lineColor),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      if (isPassed)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Icon(Icons.check_circle_rounded,
+                              size: 14, color: AppColors.success),
+                        ),
+                      if (isCurrent)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Icon(Icons.directions_bus_rounded,
+                              size: 14, color: AppColors.warning),
+                        ),
+                      Text(name,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: isCurrent
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: nameColor,
+                          )),
+                    ],
+                  ),
+                  if (passedAt != null)
+                    Text(
+                      '${passedAt!.toLocal().hour.toString().padLeft(2, '0')}:${passedAt!.toLocal().minute.toString().padLeft(2, '0')}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.success,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

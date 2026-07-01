@@ -565,4 +565,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tripFinishCurrentFirst => 'من فضلك أنهِ الرحلة الحالية أولاً';
+
+  @override
+  String get locationOpenSettings => 'اعدادات';
+
+  @override
+  String get locationEnableGps => 'تفعيل الموقع';
+
+  @override
+  String get locationPermissionDenied => 'إذن الموقع مطلوب';
+
+  @override
+  String get locationTimeout => 'تعذّر تحديد موقعك';
 }

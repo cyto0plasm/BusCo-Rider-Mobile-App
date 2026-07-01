@@ -23,7 +23,7 @@ class ErrorScreen extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: colors.background,
+      backgroundColor: colors.surface,
 
       body: SafeArea(
         child: Column(
@@ -49,7 +49,7 @@ class ErrorScreen extends StatelessWidget {
                       "Something went wrong. Please try again.",
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium!.copyWith(
-                        color: colors.onBackground,
+                        color: colors.onSurface,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

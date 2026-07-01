@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:rider_app/core/app_constants.dart';
 import 'package:rider_app/core/localization/localization_ext.dart';
-import 'package:rider_app/core/ui_constants.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
 import 'package:rider_app/features/auth/auth_widgets.dart';
 import 'package:rider_app/features/widgets/app_button.dart';

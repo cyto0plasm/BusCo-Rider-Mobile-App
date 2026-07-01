@@ -64,8 +64,7 @@ class _PillOption extends StatelessWidget {
   const _PillOption({
     required this.label,
     required this.isActive,
-    required this.onTap,
-    this.icon,
+    required this.onTap, this.icon,
   });
 
   final String label;

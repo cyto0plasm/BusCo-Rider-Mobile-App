@@ -25,7 +25,7 @@ class _TicketstabState extends State<Ticketstab> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: ListView(
         controller: _controller,
         padding: const EdgeInsets.all(16),

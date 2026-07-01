@@ -17,23 +17,23 @@ class BusCubit extends Cubit<BusState> {
       emit(BusLoaded(preferredBus: preferred));
     } catch (e) {
       debugPrint('❌ init error: $e');
-      emit(BusLoaded());
+      emit(const BusLoaded());
     }
   }
 
   Future<void> loadAllBuses() async {
-    final current = state is BusLoaded ? state as BusLoaded : BusLoaded();
+    final current = state is BusLoaded ? state as BusLoaded : const BusLoaded();
     try {
       final buses = await _repo.getAllBuses();
       emit(current.copyWith(buses: buses));
     } catch (e) {
       debugPrint('❌ loadAllBuses error: $e');
-      emit(BusError('Failed to load buses'));
+      emit(const BusError('Failed to load buses'));
     }
   }
 
   Future<void> loadRiddenBuses() async {
-    final current = state is BusLoaded ? state as BusLoaded : BusLoaded();
+    final current = state is BusLoaded ? state as BusLoaded : const BusLoaded();
     try {
       final ridden = await _repo.getRiddenBuses();
       emit(current.copyWith(riddenBuses: ridden));
@@ -43,7 +43,7 @@ class BusCubit extends Cubit<BusState> {
   }
 
   Future<void> setPreferredBus(int busId) async {
-    final current = state is BusLoaded ? state as BusLoaded : BusLoaded();
+    final current = state is BusLoaded ? state as BusLoaded : const BusLoaded();
     try {
       await _repo.setPreferredBus(busId);
       final bus = await _repo.getBusById(busId);

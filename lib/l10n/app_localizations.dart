@@ -1171,6 +1171,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please finish your current trip first'**
   String get tripFinishCurrentFirst;
+
+  /// No description provided for @locationOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get locationOpenSettings;
+
+  /// No description provided for @locationEnableGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable GPS'**
+  String get locationEnableGps;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission required'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location'**
+  String get locationTimeout;
 }
 
 class _AppLocalizationsDelegate

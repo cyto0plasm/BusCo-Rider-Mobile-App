@@ -7,7 +7,8 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
-
+    <uses-permission android:name="android.premission.INTERNET"/>
+    
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
     <application
@@ -44,6 +45,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2"/>
+
+              <meta-data android:name="com.google.android.geo.API_KEY"
+              android:value="AIzaSyCFW5ZT-nB8XOsmRMUInP6CCJBbLvjpF7s"/>/
 
     </application>
 </manifest>

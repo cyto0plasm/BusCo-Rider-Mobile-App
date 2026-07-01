@@ -1,13 +1,14 @@
-import 'package:flutter/rendering.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/cubit/trip/active_trip_state.dart';
 import 'package:rider_app/models/active_trip_model.dart';
 import 'package:rider_app/repositories/trip_repo.dart';
+import 'package:geolocator/geolocator.dart';
+
 
 class ActiveTripCubit extends Cubit<ActiveTripState> {
   ActiveTripCubit(this._repo)
-      : super(const ActiveTripInitial()) {
-  }
+      : super(const ActiveTripInitial());
 bool _loading = false;
 
   final TripRepository _repo;
@@ -55,49 +56,53 @@ bool _loading = false;
     debugPrint('🏁 LOAD ACTIVE TRIP END');
   }
 }
- Future<void> alight({
+Future<void> alight({
   required int historyId,
-  required double distanceKm,
   double? exitLat,
   double? exitLng,
 }) async {
   emit(const ActiveTripLoading());
 
   try {
+    double? lat = exitLat;
+    double? lng = exitLng;
+
+    // try to get GPS if not provided
+    if (lat == null || lng == null) {
+      try {
+        final permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always) {
+          final pos = await Geolocator.getCurrentPosition(
+            desiredAccuracy: LocationAccuracy.high,
+            timeLimit: const Duration(seconds: 5),
+          );
+          lat = pos.latitude;
+          lng = pos.longitude;
+        }
+      } catch (_) {
+        // GPS failed, proceed without coords
+      }
+    }
+
     final res = await _repo.alightPassenger(
       historyId: historyId,
-      distanceKm: distanceKm,
-      exitLat: exitLat,
-      exitLng: exitLng,
-    );
-
-    debugPrint(
-      'ALIGHT RESPONSE => ${res.success} ${res.message}',
+      exitLat: lat,
+      exitLng: lng,
     );
 
     if (!res.success) {
-      emit(
-        ActiveTripError(
-          res.message ?? 'Failed to alight',
-        ),
-      );
+      emit(ActiveTripError(res.message ?? 'Failed to alight'));
       return;
     }
 
-await _repo.clearCachedActiveTrip(); 
-
-    emit(
-      TripAlighted(
-        res.message ?? 'Trip ended successfully',
-      ),
-    );
-
+    await _repo.clearCachedActiveTrip();
+    emit(TripAlighted(res.message ?? 'Trip ended successfully'));
     emit(const NoActiveTrip());
   } catch (e) {
     emit(ActiveTripError(e.toString()));
   }
 }
-
   void clearTrip() {
     emit(const NoActiveTrip());
   }

@@ -1,13 +1,13 @@
-
-import 'package:rider_app/models/bus_stop_model.dart';
+import 'package:rider_app/models/nearby_bus_model.dart';
+import 'package:rider_app/services/location_service.dart';
 
 class LocationState {
   final double? lat;
   final double? lng;
   final String? address;
   final bool loading;
-  final String? error;
-  final List<BusStop> nearbyStops;
+  final LocationError? error;
+  final List<NearbyBus> nearbyBuses;
 
   const LocationState({
     this.lat,
@@ -15,7 +15,7 @@ class LocationState {
     this.address,
     this.loading = false,
     this.error,
-    this.nearbyStops = const [],
+    this.nearbyBuses = const [],
   });
 
   LocationState copyWith({
@@ -23,16 +23,17 @@ class LocationState {
     double? lng,
     String? address,
     bool? loading,
-    String? error,
-      List<BusStop>? nearbyStops,
+    LocationError? error,
+    bool clearError = false,
+    List<NearbyBus>? nearbyBuses,
   }) {
     return LocationState(
       lat: lat ?? this.lat,
       lng: lng ?? this.lng,
       address: address ?? this.address,
       loading: loading ?? this.loading,
-      error: error,
-      nearbyStops: nearbyStops ?? this.nearbyStops,
+      error: clearError ? null : (error ?? this.error),
+      nearbyBuses: nearbyBuses ?? this.nearbyBuses,
     );
   }
 }

@@ -3,12 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:rider_app/core/ui_constants.dart';
+import 'package:rider_app/cubit/profile/profile_cubit.dart';
 import 'package:rider_app/cubit/wallet/wallet_cubit.dart';
 import 'package:rider_app/cubit/wallet/wallet_state.dart';
 import 'package:rider_app/features/trips/trip_detail_screen.dart';
-import 'package:rider_app/features/wallet/top_up_screen.dart';
+import 'package:rider_app/features/widgets/masked_balance.dart';
 import 'package:rider_app/l10n/app_localizations.dart';
 import 'package:rider_app/repositories/wallet_repo.dart';
+
+
 
 class WalletTab extends StatefulWidget {
   const WalletTab({super.key});
@@ -70,7 +73,10 @@ class _WalletTabState extends State<WalletTab> {
               // ── Loaded ────────────────────────────────────────────────────
               if (state is WalletLoaded) ...[
                 SliverToBoxAdapter(
-                  child: _BalanceCard(data: state.data),
+                  child: _BalanceCard(
+                    data: state.data,
+                    profileId: context.read<ProfileCubit>().state.user.profileId,
+                  ),
                 ),
 
                 SliverToBoxAdapter(
@@ -108,8 +114,9 @@ class _WalletTabState extends State<WalletTab> {
 // ── Balance Card ──────────────────────────────────────────────────────────────
 
 class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({required this.data});
+  const _BalanceCard({required this.data, required this.profileId});
   final WalletData data;
+  final String profileId;
 
   @override
   Widget build(BuildContext context) {
@@ -148,28 +155,15 @@ class _BalanceCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 6.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                data.balance.toStringAsFixed(2),
-                style: textTheme.displaySmall!.copyWith(
-                  color: colors.onPrimary,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -1.5,
-                  height: 1,
-                ),
-              ),
-              SizedBox(width: 6.w),
-              Text(
-                data.currency,
-                style: textTheme.titleSmall!.copyWith(
-                  color: colors.onPrimary.withValues(alpha: 0.6),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+          MaskedBalance(
+            profileId: profileId,
+            formattedBalance: '${data.balance.toStringAsFixed(2)} ${data.currency}',
+            textStyle: textTheme.displaySmall!.copyWith(
+              color: colors.onPrimary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -1.5,
+              height: 1,
+            ),
           ),
 
           // ── Mini stats ───────────────────────────────────────────────────
@@ -210,33 +204,34 @@ class _BalanceCard extends StatelessWidget {
 
           // ── Top up button ─────────────────────────────────────────────────
           SizedBox(height: 4.h),
-          SizedBox(
-            width: double.infinity,
-            height: 46.h,
-            child: ElevatedButton.icon(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const TopUpScreen()),
-              ),
-              icon: Icon(Icons.add_rounded, size: 18.r),
-              label:  Text(l10n.topUp),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.onPrimary.withValues(alpha: 0.15),
-                foregroundColor: colors.onPrimary,
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                textStyle: textTheme.labelLarge!
-                    .copyWith(fontWeight: FontWeight.w600),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13.r),
-                  side: BorderSide(
-                    color: colors.onPrimary.withValues(alpha: 0.25),
-                    width: 0.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // SizedBox(
+          //   width: double.infinity,
+          //   height: 46.h,
+          //   child: ElevatedButton.icon(
+          //     onPressed: () => Navigator.push(
+          //       context,
+          //       MaterialPageRoute(builder: (_) => const TopUpScreen()),
+          //     ),
+          //     icon: Icon(Icons.add_rounded, size: 18.r),
+          //     label:  Text(l10n.topUp),
+          //     style: ElevatedButton.styleFrom(
+          //       backgroundColor: colors.onPrimary.withValues(alpha: 0.15),
+          //       foregroundColor: colors.onPrimary,
+          //       elevation: 0,
+          //       shadowColor: Colors.transparent,
+          //       textStyle: textTheme.labelLarge!
+          //           .copyWith(fontWeight: FontWeight.w600),
+          //       shape: RoundedRectangleBorder(
+          //         borderRadius: BorderRadius.circular(13.r),
+          //         side: BorderSide(
+          //           color: colors.onPrimary.withValues(alpha: 0.25),
+          //           width: 0.5,
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
+       
         ],
       ),
     );

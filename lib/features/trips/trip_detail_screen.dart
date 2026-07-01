@@ -158,12 +158,14 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                             label: context.l.tripId,
                             value: '#${t.tripId}',
                           ),
-                          _Divider(),
-                          _DetailRow(
-                            icon: Icons.credit_card_rounded,
-                            label: context.l.tripCardId,
-                            value: '#${t.cardId}',
-                          ),
+                         if (t.cardId != null) ...[
+  _Divider(),
+  _DetailRow(
+    icon: Icons.credit_card_rounded,
+    label: context.l.tripCardId,
+    value: '#${t.cardId}',
+  ),
+],
                         ],
                       ),
                     ],
@@ -357,8 +359,7 @@ class _DetailRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
-    this.valueColor,
-    this.bold = false,
+    this.bold = false, this.valueColor,
   });
 
   final IconData icon;

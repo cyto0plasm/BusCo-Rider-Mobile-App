@@ -8,6 +8,8 @@ class TripHistoryModel {
   final DateTime? alightedAt;
   final String? numberBus;
   final String? numberLine;
+  final String? routeName;
+
 
   const TripHistoryModel({
     required this.historyId,
@@ -19,6 +21,8 @@ class TripHistoryModel {
     this.alightedAt,
     this.numberBus,
     this.numberLine,
+    this.routeName,
+
   });
 
   factory TripHistoryModel.fromJson(Map<String, dynamic> j) {
@@ -42,11 +46,15 @@ class TripHistoryModel {
 
       numberBus: j['number_bus']?.toString(),
       numberLine: j['number_line']?.toString(),
+      routeName: j['route_name']?.toString(),
+
     );
   }
 
-  String get displayTitle =>
-      numberLine != null ? '$numberLine · $numberBus' : 'Trip #$tripId';
+String get displayTitle =>
+    routeName != null ? '$routeName · $numberBus' : 
+    numberLine != null ? '$numberLine · $numberBus' : 
+    'Trip #$tripId';
 
   bool get isCompleted => alightedAt != null;
 

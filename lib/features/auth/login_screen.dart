@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:rider_app/core/app_constants.dart';
-import 'package:rider_app/core/helpers/routing_extensions.dart';
 import 'package:rider_app/core/localization/localization_ext.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
 import 'package:rider_app/cubit/feedback/flash_cubit.dart';

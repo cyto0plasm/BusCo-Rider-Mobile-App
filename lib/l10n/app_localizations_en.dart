@@ -566,4 +566,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripFinishCurrentFirst => 'Please finish your current trip first';
+
+  @override
+  String get locationOpenSettings => 'Open settings';
+
+  @override
+  String get locationEnableGps => 'Enable GPS';
+
+  @override
+  String get locationPermissionDenied => 'Location permission required';
+
+  @override
+  String get locationTimeout => 'Couldn\'t get your location';
 }

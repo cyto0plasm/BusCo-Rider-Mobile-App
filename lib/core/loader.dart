@@ -43,7 +43,7 @@ class _LoaderState extends State<Loader>
     final colors = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: colors.background,
+      backgroundColor: colors.surface,
 
       body: Center(
         child: AnimatedBuilder(
@@ -60,7 +60,7 @@ class _LoaderState extends State<Loader>
                       'BusCo Rider',
                       style: theme.textTheme.headlineMedium!.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: colors.onBackground,
+                        color: colors.onSurface,
                       ),
                     ),
 

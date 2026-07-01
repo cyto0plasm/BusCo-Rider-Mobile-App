@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rider_app/core/app_constants.dart';
 import 'package:rider_app/core/localization/localization_ext.dart';
-  import 'package:rider_app/core/ui_constants.dart';
 /// A fully reusable, styled text field for all auth screens.
 ///
 /// Usage:

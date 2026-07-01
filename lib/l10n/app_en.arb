@@ -308,7 +308,11 @@
   "select_amount": "Select an amount",
   
   "activeTripBanner": "You have an active trip in progress",
-    "tripFinishCurrentFirst": "Please finish your current trip first"
+  "tripFinishCurrentFirst": "Please finish your current trip first",
+"locationOpenSettings": "Open settings",
+  "locationEnableGps": "Enable GPS",
+  "locationPermissionDenied": "Location permission required",
+  "locationTimeout": "Couldn't get your location"
 
 
 

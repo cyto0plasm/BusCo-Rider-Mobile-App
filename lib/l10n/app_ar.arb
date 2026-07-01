@@ -293,7 +293,11 @@
   "select_amount": "اختر مبلغ",
 
     "activeTripBanner": "لديك رحلة نشطة قيد التنفيذ",
-      "tripFinishCurrentFirst": "من فضلك أنهِ الرحلة الحالية أولاً"
+      "tripFinishCurrentFirst": "من فضلك أنهِ الرحلة الحالية أولاً",
+      "locationOpenSettings": "اعدادات",
+"locationEnableGps": "تفعيل الموقع",
+"locationPermissionDenied": "إذن الموقع مطلوب",
+"locationTimeout": "تعذّر تحديد موقعك"
 
 
 

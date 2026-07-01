@@ -112,8 +112,8 @@ final hasTrip = state is ActiveTripLoaded;
                               ),
                               SizedBox(height: 3.h),
                               Text(
-                                'Fare: ${state.trip!.fare.toStringAsFixed(2)} EGP'
-                                ' · Balance: ${state.trip!.balanceAfter.toStringAsFixed(2)} EGP',
+                                'Fare: ${state.trip.fare.toStringAsFixed(2)} EGP'
+                                ' · Balance: ${state.trip.balanceAfter.toStringAsFixed(2)} EGP',
                                 style: TextStyle(
                                   fontSize: 11.sp,
                                   color: colors.onSurface.withOpacity(0.55),

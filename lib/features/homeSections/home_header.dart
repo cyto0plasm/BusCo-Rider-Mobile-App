@@ -102,8 +102,8 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: const [
+    return const Row(
+      children: [
         _NotificationButton(),
         SizedBox(width: 8),
         _AvatarButton(),

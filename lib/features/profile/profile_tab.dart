@@ -11,6 +11,7 @@ import 'package:rider_app/cubit/profile/profile_state.dart';
 import 'package:rider_app/features/homeSections/favourite_bus_teaser.dart';
 import 'package:rider_app/features/settings/settings_screen.dart';
 import 'package:rider_app/l10n/app_localizations.dart';
+import 'package:rider_app/features/widgets/masked_balance.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -35,11 +36,11 @@ void initState() {
       cubit.show();
     }
   });
-bool _loaded = false;
+bool loaded = false;
   WidgetsBinding.instance.addPostFrameCallback((_) {
-  if (!mounted || _loaded) return;
+  if (!mounted || loaded) return;
 
-  _loaded = true;
+  loaded = true;
 
   context.read<ProfileCubit>().loadProfile();
   context.read<ProfileCubit>().loadCard();
@@ -230,9 +231,10 @@ Widget _buildWalletTile(BuildContext context, ProfileState state) {
           children: [
             Text(l10n.profileWallet, style: AppTextStyles.label(context)),
             const SizedBox(height: 2),
-            Text(
-              state.user.formattedBalance,
-              style: AppTextStyles.heading(context)
+           MaskedBalance(
+              profileId: state.user.profileId,
+              formattedBalance: state.user.formattedBalance,
+              textStyle: AppTextStyles.heading(context)
                   .copyWith(color: AppColors.mutedBlue),
             ),
           ],

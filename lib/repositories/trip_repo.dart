@@ -49,13 +49,11 @@ class TripRepository {
 
   Future<AlightResponse> alightPassenger({
   required int historyId,
-  required double distanceKm,
   double? exitLat,
   double? exitLng,
 }) {
   return _service.alightPassenger(
     historyId: historyId,
-    distanceKm: distanceKm,
     exitLat: exitLat,
     exitLng: exitLng,
   );

@@ -2,13 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rider_app/cubit/auth/auth_cubit.dart';
-import 'package:rider_app/cubit/bus/bus_cubit.dart';
 import 'package:rider_app/cubit/home/home_bootstrap_cubit.dart';
-import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
-import 'package:rider_app/cubit/profile/profile_cubit.dart';
-import 'package:rider_app/cubit/trip/active_trip_cubit.dart';
-import 'package:rider_app/cubit/trip/trip_cubit.dart';
 import 'package:rider_app/features/homeSections/home_content.dart';
 
 
@@ -23,23 +18,31 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> {
   final ScrollController _controller = ScrollController();
 
-  @override
-  void initState() {
-    super.initState();
+@override
+void initState() {
+  super.initState();
 
-    _controller.addListener(() {
-      if (!_controller.hasClients) return;
+  _controller.addListener(() {
+    if (!_controller.hasClients) return;
+    final cubit = context.read<BottomBarVisibilityCubit>();
+    final direction = _controller.position.userScrollDirection;
+    if (direction == ScrollDirection.reverse) {
+      cubit.hide();
+    } else {
+      cubit.show();
+    }
+  });
 
-      final cubit = context.read<BottomBarVisibilityCubit>();
-      final direction = _controller.position.userScrollDirection;
-
-      if (direction == ScrollDirection.reverse) {
-        cubit.hide();
-      } else {
-        cubit.show();
-      }
-    });
-  }
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    if (!mounted) return;
+    try {
+      context.read<HomeBootstrapCubit>().load();
+    } catch (_) {
+      await Future.delayed(const Duration(milliseconds: 100));
+      if (mounted) context.read<HomeBootstrapCubit>().load();
+    }
+  });
+}
 
   @override
   void dispose() {

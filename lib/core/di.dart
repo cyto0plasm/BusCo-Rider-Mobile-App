@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:rider_app/cubit/bus/bus_cubit.dart';
+import 'package:rider_app/cubit/home/home_bootstrap_cubit.dart';
 import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/main/text_scale_cubit.dart';
@@ -16,7 +17,6 @@ import 'package:rider_app/services/bus_service.dart';
 import 'package:rider_app/services/location_service.dart';
 import 'package:rider_app/services/notification_service.dart';
 import 'package:rider_app/services/scan_service.dart';
-import 'package:rider_app/services/trip_service.dart';
 import 'package:rider_app/services/wallet_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -37,6 +37,10 @@ import 'package:rider_app/services/card_service.dart';
 
 import 'package:rider_app/repositories/auth_repo.dart';
 import 'package:rider_app/repositories/card_repo.dart';
+
+import 'package:rider_app/cubit/balance_pin/balance_pin_cubit.dart';
+import 'package:rider_app/repositories/balance_pin_repo.dart';
+import 'package:rider_app/services/balance_pin_service.dart';
 
 final getIt = GetIt.instance;
 
@@ -77,10 +81,10 @@ void setupDI() {
 getIt.registerLazySingleton(() => LocationService());
 
 getIt.registerLazySingleton(
-  () => LocationRepository(getIt<LocationService>(), getIt<BusService>()),
+  () => LocationRepository(getIt<LocationService>(), getIt<BusRepository>()),
 );
 
-getIt.registerFactory(
+getIt.registerLazySingleton(
   () => LocationCubit(getIt<LocationRepository>()),
 );
 
@@ -97,6 +101,13 @@ getIt.registerLazySingleton(
   getIt.registerLazySingleton(() => TextScaleCubit());
   getIt.registerLazySingleton(() => NavCubit());
   getIt.registerLazySingleton(() => BottomBarVisibilityCubit());
+ getIt.registerLazySingleton(
+  () => HomeBootstrapCubit(
+    trips: () => getIt<TripCubit>().loadAllTrips(),
+    activeTrip: () => getIt<ActiveTripCubit>().loadActiveTrip(),
+    profile: () => getIt<ProfileCubit>().loadProfile(),
+  ),
+);
   // services
 getIt.registerLazySingleton(() => NotificationService());
 
@@ -120,8 +131,20 @@ getIt.registerLazySingleton(() => NotificationCubit(getIt(), getIt()));
   getIt.registerLazySingleton(
     () => BusCubit(getIt<BusRepository>()),
   );
-  getIt.registerLazySingleton(
-    () => WalletCubit(getIt<WalletRepository>(), getIt<LoaderCubit>()),
+ getIt.registerLazySingleton(
+    () => WalletCubit(
+      getIt<WalletRepository>(),
+      getIt<LoaderCubit>(),
+      getIt<ProfileCubit>(),
+    ),
+  );
+ getIt.registerLazySingleton<BalancePinService>(() => BalancePinService());
+  getIt.registerLazySingleton<BalancePinRepository>(
+    () => BalancePinRepository(getIt<BalancePinService>()),
+  );
+  // Factory, not singleton — must be a fresh cubit per screen so it re-locks on navigation
+  getIt.registerFactory<BalancePinCubit>(
+    () => BalancePinCubit(getIt<BalancePinRepository>()),
   );
   getIt.registerLazySingleton(
     () => ScanCubit(getIt<ScanRepository>()),

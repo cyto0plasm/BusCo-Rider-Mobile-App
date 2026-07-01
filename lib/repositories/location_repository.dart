@@ -1,48 +1,47 @@
-import 'package:rider_app/models/bus_stop_model.dart';
-import 'package:rider_app/services/bus_service.dart';
-
-import '../services/location_service.dart';
+import 'package:flutter/material.dart';
+import 'package:rider_app/models/nearby_bus_model.dart';
+import 'package:rider_app/repositories/bus_repo.dart';
+import 'package:rider_app/services/location_service.dart';
 
 class LocationRepository {
-  final LocationService service;
-  final BusService busService;
+  const LocationRepository(this._locationService, this._busRepository);
 
-  LocationRepository(this.service, this.busService);
+  final LocationService _locationService;
+  final BusRepository _busRepository;
 
   Future<LocationData> getCurrentLocation() async {
-    final pos = await service.getCurrentPosition();
-
-    final address = await service.getAddressFromLatLng(
-      pos.latitude,
-      pos.longitude,
-    );
-
-    return LocationData(
-      lat: pos.latitude,
-      lng: pos.longitude,
-      address: address,
-    );
+    final pos = await _locationService.getCurrentPosition();
+    return LocationData(lat: pos.latitude, lng: pos.longitude);
   }
 
-    Future<List<BusStop>> getNearbyStops(double lat, double lng) async {
+  Stream<LocationData> getLocationStream() {
+  return _locationService
+      .getPositionStream()
+      .map((pos) => LocationData(lat: pos.latitude, lng: pos.longitude));
+}
 
-    final data = await busService.getNearbyStations(lat, lng);
+Future<List<NearbyBus>> refreshNearbyBuses(double lat, double lng) async {
+  return _busRepository.getNearbyBuses(lat, lng).catchError((e) {
+    debugPrint('refreshNearbyBuses failed: $e');
+    return <NearbyBus>[];
+  });
+}
 
-    return data.map((json) => BusStop.fromRpc(json)).toList();
-
-  }
-
-
+ Future<(String?, List<NearbyBus>)> getLocationDetails(double lat, double lng) async {
+  final results = await Future.wait([
+    _locationService.getAddressFromLatLng(lat, lng).catchError((_) => null),
+    _busRepository.getNearbyBuses(lat, lng).catchError((e, st) {
+      debugPrint('getNearbyBuses failed: $e');
+      return <NearbyBus>[];
+    }),
+  ]);
+  return (results[0] as String?, results[1] as List<NearbyBus>);
+}
 }
 
 class LocationData {
   final double lat;
   final double lng;
-  final String address;
 
-  LocationData({
-    required this.lat,
-    required this.lng,
-    required this.address,
-  });
+  const LocationData({required this.lat, required this.lng});
 }

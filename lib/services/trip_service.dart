@@ -31,6 +31,8 @@ class TripService {
   );
 
   final map = Map<String, dynamic>.from(res as Map);
+  debugPrint('🗂️ TRIP HISTORY MAP => $map');
+debugPrint('🗂️ TRIPS LIST => ${map['trips']}');
 
   if (map['success'] != true) {
     throw TripException(map['message'] ?? 'Unknown error');
@@ -53,13 +55,29 @@ Future<Map<String, dynamic>?> getActiveTrip() async {
 
     await _db.auth.refreshSession();
 
+    debugPrint(
+  '👤 USER = ${_db.auth.currentUser?.id}',
+);
+
     final res = await _db.rpc('get_my_active_trip');
 
-    debugPrint('🧾 RAW ACTIVE TRIP => $res'); // ADD THIS
+    debugPrint('=================================');
+debugPrint('👤 USER = ${_db.auth.currentUser?.id}');
+debugPrint('🧾 TYPE = ${res.runtimeType}');
+debugPrint('🧾 RAW = $res');
+debugPrint('=================================');
+    
 
-    if (res == null) return null;
+   debugPrint('🧾 RAW = $res');
 
-    return Map<String, dynamic>.from(res as Map);
+if (res == null) {
+  debugPrint('❌ RPC returned NULL');
+  return null;
+}
+
+debugPrint('🧾 KEYS = ${(res as Map).keys.toList()}');
+
+return Map<String, dynamic>.from(res as Map);
   } catch (e) {
     debugPrint('❌ ERROR => $e');
     rethrow;
@@ -112,7 +130,6 @@ Future<TripHistoryModel?> getTripById(int tripId) async {
 
 Future<AlightResponse> alightPassenger({
   required int historyId,
-  required double distanceKm,
   double? exitLat,
   double? exitLng,
 }) async {
@@ -121,26 +138,19 @@ Future<AlightResponse> alightPassenger({
       'confirm_passenger_exit',
       params: {
         'p_history_id': historyId,
-        'p_distance_km': distanceKm,
         'p_exit_lat': exitLat,
         'p_exit_lng': exitLng,
       },
     );
 
-    debugPrint('🛬 ALIGHT RAW => $res'); // ADD THIS
-
     final map = res is List
         ? Map<String, dynamic>.from(res.first as Map)
         : Map<String, dynamic>.from(res as Map);
 
-    debugPrint('🛬 ALIGHT MAP => $map'); // ADD THIS
-
     return AlightResponse.fromJson(map);
   } on PostgrestException catch (e) {
-    debugPrint('🛬 ALIGHT POSTGREST ERROR => ${e.message}'); // ADD THIS
     throw TripException(e.message);
   } catch (e) {
-    debugPrint('🛬 ALIGHT UNKNOWN ERROR => $e'); // ADD THIS
     rethrow;
   }
 }
@@ -148,23 +158,20 @@ Future<AlightResponse> alightPassenger({
 
 class AlightResponse {
   final bool success;
-  final String message;
-  final double? fare;
-  final double? balance;
+  final String? message;
+  final double? farePaid;
 
   const AlightResponse({
     required this.success,
-    required this.message,
-    this.fare,
-    this.balance,
+    this.message,
+    this.farePaid,
   });
 
   factory AlightResponse.fromJson(Map<String, dynamic> json) {
     return AlightResponse(
       success: json['success'] ?? false,
-      message: json['message'] ?? '',
-      fare: (json['fare'] as num?)?.toDouble(),
-      balance: (json['balance'] as num?)?.toDouble(),
+      message: json['error'] ?? json['message'],
+      farePaid: (json['fare_paid'] as num?)?.toDouble(),
     );
   }
 }

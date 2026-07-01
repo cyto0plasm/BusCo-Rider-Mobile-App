@@ -55,35 +55,35 @@ Future<PassengerModel?> register({
 
   void _validateEmail(String email) {
     if (email.trim().isEmpty) {
-      throw AuthServiceException('Please enter your email.');
+      throw const AuthServiceException('Please enter your email.');
     }
     if (!email.contains('@') || !email.contains('.')) {
-      throw AuthServiceException('Enter a valid email address.');
+      throw const AuthServiceException('Enter a valid email address.');
     }
   }
 
   void _validatePassword(String password) {
     if (password.isEmpty) {
-      throw AuthServiceException('Please enter your password.');
+      throw const AuthServiceException('Please enter your password.');
     }
     if (password.length < 8) {
-      throw AuthServiceException('Password must be at least 8 characters.');
+      throw const AuthServiceException('Password must be at least 8 characters.');
     }
   }
 
   void _validateName(String name) {
     if (name.trim().isEmpty) {
-      throw AuthServiceException('Please enter your full name.');
+      throw const AuthServiceException('Please enter your full name.');
     }
     if (name.trim().length < 3) {
-      throw AuthServiceException('Name must be at least 3 characters.');
+      throw const AuthServiceException('Name must be at least 3 characters.');
     }
   }
 
   void _validatePhone(String phone) {
     final digits = phone.replaceAll(RegExp(r'\D'), '');
     if (digits.length < 10) {
-      throw AuthServiceException('Enter a valid phone number.');
+      throw const AuthServiceException('Enter a valid phone number.');
     }
   }
 }

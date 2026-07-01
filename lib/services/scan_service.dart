@@ -6,23 +6,22 @@ class ScanService {
   final SupabaseClient _db = Supabase.instance.client;
 
   Future<ScanResult> processQrScan({
-    required int tripId,
-    double? lat,
-    double? lng,
-  }) async {
+  required int tripId,
+  double? lat,
+  double? lng,
+}) async {
+  final res = await _db.rpc(
+    'sp_process_passenger_qr_scan',
+    params: {
+      'p_trip_id': tripId,
+      if (lat != null) 'p_board_lat': lat,
+      if (lng != null) 'p_board_lng': lng,
+    },
+  );
 
-    final res = await _db.rpc(
-      'sp_process_passenger_qr_scan',
-      params: {
-        'p_trip_id': tripId,
-        'p_board_lat': lat,
-        'p_board_lng': lng,
-      },
-    );
-debugPrint('🧾🧾🧾🧾🧾🧾🧾v processQrScan raw response: $res');
-
-    return ScanResult.fromMap(_normalize(res));
-  }
+  debugPrint('🧾 processQrScan raw: $res');
+  return ScanResult.fromMap(_normalize(res));
+}
 
   Future<ScanResult> previewQrScan({required int tripId}) async {
     final res = await _db.rpc(

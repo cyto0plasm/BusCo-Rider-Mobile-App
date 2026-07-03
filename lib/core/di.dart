@@ -106,6 +106,11 @@ getIt.registerLazySingleton(
     trips: () => getIt<TripCubit>().loadAllTrips(),
     activeTrip: () => getIt<ActiveTripCubit>().loadActiveTrip(),
     profile: () => getIt<ProfileCubit>().loadProfile(),
+    notifications: () async {
+      final cubit = getIt<NotificationCubit>();
+      await cubit.loadNotifications();
+      cubit.subscribeToLive();
+    },
   ),
 );
   // services

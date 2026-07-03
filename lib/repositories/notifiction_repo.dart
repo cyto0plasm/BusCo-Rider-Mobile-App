@@ -34,4 +34,12 @@ class NotificationRepository {
       default:       return NotificationType.system;
     }
   }
+
+  // NEW — exposes the private parser so the Cubit can reuse it
+  NotificationType parseType(String raw) => _parseType(raw);
+
+  void subscribeToNew(String profileId, void Function(Map<String, dynamic>) onInsert) =>
+      _service.subscribeToNew(profileId, onInsert);
+
+  void unsubscribe() => _service.unsubscribe();
 }

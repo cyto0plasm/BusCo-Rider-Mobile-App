@@ -87,6 +87,20 @@
 "navProfile": "Profile",
 "navScan": "Scan",
 
+"transfers": "Transfers",
+  "sendMoney": "Send Money",
+  "noTransfersYet": "No transfers yet",
+  "recipientPhone": "Recipient's Phone Number",
+  "amountEgp": "Amount (EGP)",
+  "enterValidAmount": "Enter a valid amount",
+  "fieldRequired": "This field is required",
+  "send": "Send",
+  "transferSentSuccess": "Sent {amount} EGP successfully",
+  "@transferSentSuccess": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
 
 "homeGreetingMorning": "Good morning,",
 "homeGreetingAfternoon": "Good afternoon,",

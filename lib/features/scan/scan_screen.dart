@@ -510,7 +510,7 @@ class _Hint extends StatelessWidget {
           key: ValueKey(isScanning),
           children: [
             Text(
-              isScanning ? 'Processing payment…' : 'Scan bus QR code',
+              isScanning ? 'Processing boarding…' : 'Scan bus QR code',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white,
@@ -737,7 +737,7 @@ class _ConfirmSheet extends StatelessWidget {
                       ),
                     ),
                     child: const Text(
-                      'Pay & Board',
+                      'Board',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,

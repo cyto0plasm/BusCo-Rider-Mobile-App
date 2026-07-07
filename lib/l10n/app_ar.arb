@@ -99,7 +99,20 @@
 "navTrips": "الرحلات",
 "navProfile": "الملف الشخصي",
 "navScan": "مسح",
-
+"transfers": "التحويلات",
+  "sendMoney": "إرسال أموال",
+  "noTransfersYet": "لا توجد تحويلات بعد",
+  "recipientPhone": "رقم هاتف المستلم",
+  "amountEgp": "المبلغ (ج.م)",
+  "enterValidAmount": "أدخل مبلغاً صحيحاً",
+  "fieldRequired": "هذا الحقل مطلوب",
+  "send": "إرسال",
+  "transferSentSuccess": "تم إرسال {amount} ج.م بنجاح",
+  "@transferSentSuccess": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
 
 "homeGreetingMorning": "صباح الخير،",
 "homeGreetingAfternoon": "مساء الخير،",

@@ -152,6 +152,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navScan => 'Scan';
 
   @override
+  String get transfers => 'Transfers';
+
+  @override
+  String get sendMoney => 'Send Money';
+
+  @override
+  String get noTransfersYet => 'No transfers yet';
+
+  @override
+  String get recipientPhone => 'Recipient\'s Phone Number';
+
+  @override
+  String get amountEgp => 'Amount (EGP)';
+
+  @override
+  String get enterValidAmount => 'Enter a valid amount';
+
+  @override
+  String get fieldRequired => 'This field is required';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String transferSentSuccess(Object amount) {
+    return 'Sent $amount EGP successfully';
+  }
+
+  @override
   String get homeGreetingMorning => 'Good morning,';
 
   @override

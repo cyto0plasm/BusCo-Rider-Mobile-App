@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rider_app/core/di.dart';
 import 'package:rider_app/cubit/main/nav_cubit.dart';
+import 'package:rider_app/cubit/transfer/transfer_cubit.dart';
+import 'package:rider_app/cubit/wallet/wallet_fab_cubit.dart';
 import 'package:rider_app/features/home_tab.dart';
 import 'package:rider_app/features/profile/profile_tab.dart';
 import 'package:rider_app/features/trips_tab.dart';
@@ -59,11 +62,25 @@ class _MainViewState extends State<MainView> {
         extendBody: true,
         resizeToAvoidBottomInset: false,
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: Stack(
+      body: Stack(
           children: [
             Positioned.fill(
               child: BlocBuilder<NavCubit, NavTab>(
                 builder: (context, tab) => _buildTab(tab),
+              ),
+            ),
+            Positioned(
+              right: 16,
+              bottom: 100,
+              child: BlocBuilder<WalletFabCubit, bool>(
+                builder: (context, showFab) {
+                  if (!showFab) return const SizedBox.shrink();
+                  return FloatingActionButton.extended(
+                    onPressed: () => openSendTransferSheet(context),
+                    icon: const Icon(Icons.send_rounded),
+                    label: const Text('Send Money'),
+                  );
+                },
               ),
             ),
             const Positioned(
@@ -73,8 +90,17 @@ class _MainViewState extends State<MainView> {
               child: AppBottomNavBar(),
             ),
           ],
-        ),
-      ),
+        ),    ),
     );
   }
+}
+void openSendTransferSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => BlocProvider.value(
+      value: getIt<TransferCubit>(),
+      child: const SendTransferSheet(),
+    ),
+  );
 }

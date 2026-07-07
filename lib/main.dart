@@ -6,7 +6,9 @@ import 'package:rider_app/cubit/home/home_bootstrap_cubit.dart';
 import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/scan/scan_cubit.dart';
+import 'package:rider_app/cubit/transfer/transfer_cubit.dart';
 import 'package:rider_app/cubit/trip/active_trip_cubit.dart';
+import 'package:rider_app/cubit/wallet/wallet_fab_cubit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:rider_app/core/di.dart';
@@ -56,8 +58,6 @@ void main() async {
         BlocProvider(create: (_) => getIt<LoaderCubit>()),
         BlocProvider(create: (_) => getIt<NavCubit>()),
         BlocProvider(create: (_) => getIt<HomeBootstrapCubit>()),
-
-
         BlocProvider(create: (_) => getIt<BottomBarVisibilityCubit>()),
         BlocProvider(create: (_) => getIt<FlashCubit>()),
         BlocProvider(create: (_) => getIt<NotificationCubit>()),
@@ -65,7 +65,9 @@ void main() async {
         BlocProvider(create: (_) => getIt<TripCubit>()),
         BlocProvider(create: (_) => getIt<BusCubit>()),
         BlocProvider(create: (_) => getIt<WalletCubit>()),
+        BlocProvider(create: (_) => getIt<TransferCubit>()),
         BlocProvider(create: (_) => getIt<ScanCubit>()),
+        BlocProvider(create: (_) => getIt<WalletFabCubit>()),
         BlocProvider.value(value: getIt<ActiveTripCubit>()),
         BlocProvider(create: (_) => getIt<LocationCubit>()),
       ],

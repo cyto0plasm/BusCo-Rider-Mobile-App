@@ -5,18 +5,22 @@ import 'package:rider_app/cubit/location/location_cubit.dart';
 import 'package:rider_app/cubit/main/bottom_bar_visibility_cubit.dart';
 import 'package:rider_app/cubit/main/text_scale_cubit.dart';
 import 'package:rider_app/cubit/scan/scan_cubit.dart';
+import 'package:rider_app/cubit/transfer/transfer_cubit.dart';
 import 'package:rider_app/cubit/trip/active_trip_cubit.dart';
+import 'package:rider_app/cubit/wallet/wallet_fab_cubit.dart';
 import 'package:rider_app/repositories/bus_repo.dart';
 import 'package:rider_app/repositories/location_repository.dart';
 import 'package:rider_app/repositories/notifiction_repo.dart';
 import 'package:rider_app/repositories/profile_repo.dart';
 import 'package:rider_app/repositories/scan_repo.dart';
+import 'package:rider_app/repositories/transfer_repo.dart';
 import 'package:rider_app/repositories/trip_repo.dart';
 import 'package:rider_app/repositories/wallet_repo.dart';
 import 'package:rider_app/services/bus_service.dart';
 import 'package:rider_app/services/location_service.dart';
 import 'package:rider_app/services/notification_service.dart';
 import 'package:rider_app/services/scan_service.dart';
+import 'package:rider_app/services/transfer_service.dart';
 import 'package:rider_app/services/wallet_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -101,6 +105,8 @@ getIt.registerLazySingleton(
   getIt.registerLazySingleton(() => TextScaleCubit());
   getIt.registerLazySingleton(() => NavCubit());
   getIt.registerLazySingleton(() => BottomBarVisibilityCubit());
+  getIt.registerLazySingleton(() => WalletFabCubit());
+
  getIt.registerLazySingleton(
   () => HomeBootstrapCubit(
     trips: () => getIt<TripCubit>().loadAllTrips(),
@@ -143,6 +149,19 @@ getIt.registerLazySingleton(() => NotificationCubit(getIt(), getIt()));
       getIt<ProfileCubit>(),
     ),
   );
+
+  getIt.registerLazySingleton<TransferService>(() => TransferService());
+  getIt.registerLazySingleton<TransferRepository>(
+    () => TransferRepository(getIt<TransferService>()),
+  );
+  getIt.registerLazySingleton(
+    () => TransferCubit(
+      getIt<TransferRepository>(),
+      getIt<WalletCubit>(),
+      getIt<ProfileCubit>(),
+    ),
+  );
+  
  getIt.registerLazySingleton<BalancePinService>(() => BalancePinService());
   getIt.registerLazySingleton<BalancePinRepository>(
     () => BalancePinRepository(getIt<BalancePinService>()),

@@ -374,6 +374,60 @@ abstract class AppLocalizations {
   /// **'Scan'**
   String get navScan;
 
+  /// No description provided for @transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get transfers;
+
+  /// No description provided for @sendMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Money'**
+  String get sendMoney;
+
+  /// No description provided for @noTransfersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No transfers yet'**
+  String get noTransfersYet;
+
+  /// No description provided for @recipientPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient\'s Phone Number'**
+  String get recipientPhone;
+
+  /// No description provided for @amountEgp.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (EGP)'**
+  String get amountEgp;
+
+  /// No description provided for @enterValidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get enterValidAmount;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get fieldRequired;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @transferSentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {amount} EGP successfully'**
+  String transferSentSuccess(Object amount);
+
   /// No description provided for @homeGreetingMorning.
   ///
   /// In en, this message translates to:

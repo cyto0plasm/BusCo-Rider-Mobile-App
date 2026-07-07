@@ -151,6 +151,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navScan => 'مسح';
 
   @override
+  String get transfers => 'التحويلات';
+
+  @override
+  String get sendMoney => 'إرسال أموال';
+
+  @override
+  String get noTransfersYet => 'لا توجد تحويلات بعد';
+
+  @override
+  String get recipientPhone => 'رقم هاتف المستلم';
+
+  @override
+  String get amountEgp => 'المبلغ (ج.م)';
+
+  @override
+  String get enterValidAmount => 'أدخل مبلغاً صحيحاً';
+
+  @override
+  String get fieldRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String transferSentSuccess(Object amount) {
+    return 'تم إرسال $amount ج.م بنجاح';
+  }
+
+  @override
   String get homeGreetingMorning => 'صباح الخير،';
 
   @override
